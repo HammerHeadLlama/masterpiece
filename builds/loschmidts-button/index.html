@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Loschmidt's Button</title>
+    <style>
+      :root {
+        --bg: #f6f5f1;
+        --panel: #ffffff;
+        --fg: #1d1d1f;
+        --muted: #6b6b70;
+        --border: #dedbd3;
+        --disk: #5b6170;
+        --font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        --font-num: ui-monospace, 'SF Mono', Menlo, monospace;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --bg: #141416;
+          --panel: #1c1c1f;
+          --fg: #ececee;
+          --muted: #9a9aa2;
+          --border: #34343a;
+          --disk: #a9afbd;
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme='dark'] {
+        --bg: #141416;
+        --panel: #1c1c1f;
+        --fg: #ececee;
+        --muted: #9a9aa2;
+        --border: #34343a;
+        --disk: #a9afbd;
+        color-scheme: dark;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 24px 16px;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--font-ui);
+      }
+      main { max-width: 600px; margin: 0 auto; }
+      h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+      p.note { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+      canvas {
+        display: block;
+        width: 100%;
+        max-width: 560px;
+        aspect-ratio: 1;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+      }
+      dl { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 12px 0 0; font-size: 13px; }
+      dt { color: var(--muted); }
+      dd { margin: 0 0 0 6px; font-family: var(--font-num); }
+      dl div { display: flex; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Loschmidt's Button</h1>
+      <p class="note">Milestone 1 engine check: the blob runs forward. The real UI arrives in milestone 4.</p>
+      <canvas id="box" width="560" height="560"></canvas>
+      <dl>
+        <div><dt>t</dt><dd id="ro-t">–</dd></div>
+        <div><dt>collisions per disk</dt><dd id="ro-c">–</dd></div>
+        <div><dt>|E/E₀ − 1|</dt><dd id="ro-e">–</dd></div>
+      </dl>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
