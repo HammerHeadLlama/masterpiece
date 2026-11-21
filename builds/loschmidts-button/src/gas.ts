@@ -272,8 +272,11 @@ export class Gas {
     }
   }
 
-  /** Run to tr, move the state to tr, negate every velocity, rebuild predictions. */
-  reverseAt(tr: number): void {
+  /**
+   * Run to tr, move the state to tr, negate every velocity, then (if eps > 0)
+   * move disk i by eps * (ux[i], uy[i]), and rebuild predictions once.
+   */
+  reverseAt(tr: number, eps = 0, ux?: ArrayLike<number>, uy?: ArrayLike<number>): void {
     this.runUntil(tr);
     if (tr < this.t) throw new Error('reverseAt: tr is before the stored state');
     this.advance(tr - this.t);
@@ -282,7 +285,27 @@ export class Gas {
       this.vx[i] = -this.vx[i];
       this.vy[i] = -this.vy[i];
     }
+    if (eps !== 0) this.displace(eps, ux, uy);
     this.rebuild();
+  }
+
+  /** Move disk i by eps * (ux[i], uy[i]) without reversing, then rebuild predictions. */
+  nudge(eps: number, ux: ArrayLike<number>, uy: ArrayLike<number>): void {
+    if (eps !== 0) this.displace(eps, ux, uy);
+    this.rebuild();
+  }
+
+  private displace(eps: number, ux?: ArrayLike<number>, uy?: ArrayLike<number>): void {
+    if (!ux || !uy || ux.length !== this.N || uy.length !== this.N) throw new Error('nudge: need N direction components');
+    for (let i = 0; i < this.N; i++) {
+      this.x[i] += eps * ux[i];
+      this.y[i] += eps * uy[i];
+    }
+  }
+
+  /** Independent copy of the current state (predictions rebuilt, no hook, counters at 0), with its clock set to t0. */
+  clone(t0 = this.t): Gas {
+    return new Gas(this.L, this.x, this.y, this.vx, this.vy, t0);
   }
 
   /** Kinetic energy, m = 1. */
