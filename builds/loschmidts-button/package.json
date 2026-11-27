@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
-    "measure": "node scripts/measured.mjs"
+    "measure": "node scripts/measured.mjs",
+    "readme:gates": "node scripts/gate-table.mjs"
   },
   "devDependencies": {
     "typescript": "5.9.3",

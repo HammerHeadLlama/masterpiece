@@ -9,3 +9,4 @@ Personal demo builds: physics, math, chemistry and CS simulations. One folder pe
 
 ## Builds
 - `uv-catastrophe` (2026-W47, in progress): count cavity modes, compare equipartition with Planck.
+- `loschmidts-button` (2026-W47): reverse every velocity of a hard-disk gas and watch the last bit of float64 win. https://hammerheadllama.github.io/masterpiece/loschmidts-button/

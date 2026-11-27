@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Loschmidt's Button</title>
+    <style>:root{--bg:#f6f5f1;--panel:#fff;--fg:#1d1d1f;--muted:#6b6b70;--grid:#e7e5df;--border:#dedbd3;--accent:#2563eb;--disk:#8a8f9c;--warm:#e39a2d;--hot:#d62f1f;--font-ui:system-ui, -apple-system, "Segoe UI", sans-serif;--font-num:ui-monospace, "SF Mono", Menlo, monospace;--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141416;--panel:#1c1c1f;--fg:#ececee;--muted:#9a9aa2;--grid:#2b2b30;--border:#34343a;--accent:#6ea1ff;--disk:#8d93a1;--warm:#f0b04d;--hot:#ff5a45;--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}}:root[data-theme=dark]{--bg:#141416;--panel:#1c1c1f;--fg:#ececee;--muted:#9a9aa2;--grid:#2b2b30;--border:#34343a;--accent:#6ea1ff;--disk:#8d93a1;--warm:#f0b04d;--hot:#ff5a45;--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font:14px/1.45 var(--font-ui);margin:0}header{padding:20px 24px 8px}h1{letter-spacing:-.01em;margin:0;font-size:22px;font-weight:650}header p{color:var(--muted);max-width:80ch;margin:4px 0 0}main{grid-template-columns:minmax(0,560px) minmax(0,1fr);align-items:start;gap:16px;padding:12px 24px 24px;display:grid}.left,.right{gap:12px;min-width:0;display:grid}canvas{background:var(--panel);border:1px solid var(--border);border-radius:8px;width:100%;display:block}#box{aspect-ratio:1;border-radius:4px}#entropy,#delta{height:300px}.bar{color:var(--muted);grid-template-columns:auto 1fr auto;align-items:center;gap:8px;font-size:12px;display:grid}.bar span.ramp{background:linear-gradient(to right, var(--disk), var(--warm), var(--hot));border-radius:4px;height:8px}.panel{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:14px 16px}#reverse{width:100%;font:650 18px var(--font-ui);color:#fff;background:var(--accent);cursor:pointer;border:0;border-radius:8px;padding:14px}#reverse:disabled{background:var(--grid);color:var(--muted);cursor:default}.row{flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:12px;display:flex}.row label{color:var(--muted);align-items:center;gap:8px;display:flex}button.small{font:500 13px var(--font-ui);color:var(--fg);background:var(--bg);border:1px solid var(--border);cursor:pointer;border-radius:6px;padding:6px 14px}button.small:disabled{color:var(--muted);cursor:default}select,input[type=number]{font:13px var(--font-ui);color:var(--fg);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:5px 6px}input[type=number]{width:72px}input[type=range]{width:140px;accent-color:var(--accent)}output{font-family:var(--font-num);color:var(--fg);font-size:12px}#status{color:var(--muted);min-height:1.45em;margin:12px 0 0}dl{grid-template-columns:minmax(0,1fr) auto;gap:5px 16px;margin:0;display:grid}dt{color:var(--muted)}dd{text-align:right;font-family:var(--font-num);white-space:nowrap;margin:0;font-size:13px}dd.big{font:650 16px var(--font-ui);color:var(--fg)}.note{color:var(--muted);margin:10px 0 0;font-size:12px}@media (width<=900px){main{grid-template-columns:minmax(0,1fr);padding:12px 16px 24px}header{padding:16px 16px 4px}#entropy,#delta{height:260px}}</style>
+    <script type="module" crossorigin src="./assets/index-Bj3mLdMQ.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Loschmidt's Button</h1>
+      <p id="caption"></p>
+    </header>
+    <main>
+      <section class="left">
+        <canvas id="box" aria-label="The gas: 256 disks in a box"></canvas>
+        <div class="bar" aria-hidden="true"><span>after Reverse, each disk's error: 10⁻¹⁴ σ</span><span class="ramp"></span><span>1 σ</span></div>
+        <div class="panel">
+          <button id="reverse" type="button">Reverse</button>
+          <div class="row">
+            <button id="pause" class="small" type="button">Pause</button>
+            <button id="reset" class="small" type="button">Reset</button>
+            <label>Nudge at Reverse <select id="nudge"></select></label>
+          </div>
+          <div class="row">
+            <label>Speed <input id="speed" type="range" /> <output id="speed-out"></output></label>
+            <label>Seed <input id="seed" type="number" min="0" step="1" /></label>
+          </div>
+          <p id="status"></p>
+        </div>
+      </section>
+      <section class="right">
+        <canvas id="entropy" aria-label="Entropy against elapsed time"></canvas>
+        <canvas id="delta" aria-label="Reversal error against return time"></canvas>
+        <div class="panel">
+          <dl>
+            <dt>elapsed time t</dt><dd id="r-t"></dd>
+            <dt>Reverse at t_r</dt><dd id="r-tr"></dd>
+            <dt>return time s</dt><dd id="r-sret"></dd>
+            <dt>collisions per disk</dt><dd id="r-c"></dd>
+            <dt>|E/E₀ − 1|</dt><dd id="r-e"></dd>
+            <dt>S (8 × 8 cells)</dt><dd id="r-s"></dd>
+            <dt>κ = ⟨v⁴⟩ / ⟨v²⟩²</dt><dd id="r-k"></dd>
+            <dt>Δ</dt><dd id="r-d"></dd>
+            <dt>digits lost per collision per disk (live fit)</dt><dd id="r-fit"></dd>
+            <dt>at the end</dt><dd id="r-home"></dd>
+          </dl>
+          <p class="note" id="gate10"></p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
