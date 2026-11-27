@@ -10,8 +10,12 @@
         --panel: #ffffff;
         --fg: #1d1d1f;
         --muted: #6b6b70;
+        --grid: #e7e5df;
         --border: #dedbd3;
-        --disk: #5b6170;
+        --accent: #2563eb;
+        --disk: #8a8f9c;
+        --warm: #e39a2d;
+        --hot: #d62f1f;
         --font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
         --font-num: ui-monospace, 'SF Mono', Menlo, monospace;
         color-scheme: light;
@@ -22,8 +26,12 @@
           --panel: #1c1c1f;
           --fg: #ececee;
           --muted: #9a9aa2;
+          --grid: #2b2b30;
           --border: #34343a;
-          --disk: #a9afbd;
+          --accent: #6ea1ff;
+          --disk: #8d93a1;
+          --warm: #f0b04d;
+          --hot: #ff5a45;
           color-scheme: dark;
         }
       }
@@ -32,46 +40,138 @@
         --panel: #1c1c1f;
         --fg: #ececee;
         --muted: #9a9aa2;
+        --grid: #2b2b30;
         --border: #34343a;
-        --disk: #a9afbd;
+        --accent: #6ea1ff;
+        --disk: #8d93a1;
+        --warm: #f0b04d;
+        --hot: #ff5a45;
         color-scheme: dark;
       }
       * { box-sizing: border-box; }
       body {
         margin: 0;
-        padding: 24px 16px;
         background: var(--bg);
         color: var(--fg);
-        font-family: var(--font-ui);
+        font: 14px/1.45 var(--font-ui);
       }
-      main { max-width: 600px; margin: 0 auto; }
-      h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
-      p.note { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+      header { padding: 20px 24px 8px; }
+      h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
+      header p { margin: 4px 0 0; color: var(--muted); max-width: 80ch; }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+        gap: 16px;
+        padding: 12px 24px 24px;
+        align-items: start;
+      }
+      .left, .right { display: grid; gap: 12px; min-width: 0; }
       canvas {
         display: block;
         width: 100%;
-        max-width: 560px;
-        aspect-ratio: 1;
         background: var(--panel);
         border: 1px solid var(--border);
-        border-radius: 6px;
+        border-radius: 8px;
       }
-      dl { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 12px 0 0; font-size: 13px; }
+      #box { aspect-ratio: 1; border-radius: 4px; }
+      #entropy, #delta { height: 300px; }
+      .bar { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+      .bar span.ramp { height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--disk), var(--warm), var(--hot)); }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 14px 16px;
+      }
+      #reverse {
+        width: 100%;
+        padding: 14px;
+        font: 650 18px var(--font-ui);
+        color: #fff;
+        background: var(--accent);
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      #reverse:disabled { background: var(--grid); color: var(--muted); cursor: default; }
+      .row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: 12px; }
+      .row label { display: flex; gap: 8px; align-items: center; color: var(--muted); }
+      button.small {
+        padding: 6px 14px;
+        font: 500 13px var(--font-ui);
+        color: var(--fg);
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      button.small:disabled { color: var(--muted); cursor: default; }
+      select, input[type='number'] {
+        font: 13px var(--font-ui);
+        color: var(--fg);
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 5px 6px;
+      }
+      input[type='number'] { width: 72px; }
+      input[type='range'] { width: 140px; accent-color: var(--accent); }
+      output { font-family: var(--font-num); font-size: 12px; color: var(--fg); }
+      #status { margin: 12px 0 0; color: var(--muted); min-height: 1.45em; }
+      dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 16px; }
       dt { color: var(--muted); }
-      dd { margin: 0 0 0 6px; font-family: var(--font-num); }
-      dl div { display: flex; }
+      dd { margin: 0; text-align: right; font-family: var(--font-num); font-size: 13px; white-space: nowrap; }
+      dd.big { font: 650 16px var(--font-ui); color: var(--fg); }
+      .note { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+      @media (max-width: 900px) {
+        main { grid-template-columns: minmax(0, 1fr); padding: 12px 16px 24px; }
+        header { padding: 16px 16px 4px; }
+        #entropy, #delta { height: 260px; }
+      }
     </style>
   </head>
   <body>
-    <main>
+    <header>
       <h1>Loschmidt's Button</h1>
-      <p class="note">Milestone 1 engine check: the blob runs forward. The real UI arrives in milestone 4.</p>
-      <canvas id="box" width="560" height="560"></canvas>
-      <dl>
-        <div><dt>t</dt><dd id="ro-t">–</dd></div>
-        <div><dt>collisions per disk</dt><dd id="ro-c">–</dd></div>
-        <div><dt>|E/E₀ − 1|</dt><dd id="ro-e">–</dd></div>
-      </dl>
+      <p id="caption"></p>
+    </header>
+    <main>
+      <section class="left">
+        <canvas id="box" aria-label="The gas: 256 disks in a box"></canvas>
+        <div class="bar" aria-hidden="true"><span>after Reverse, each disk's error: 10⁻¹⁴ σ</span><span class="ramp"></span><span>1 σ</span></div>
+        <div class="panel">
+          <button id="reverse" type="button">Reverse</button>
+          <div class="row">
+            <button id="pause" class="small" type="button">Pause</button>
+            <button id="reset" class="small" type="button">Reset</button>
+            <label>Nudge at Reverse <select id="nudge"></select></label>
+          </div>
+          <div class="row">
+            <label>Speed <input id="speed" type="range" /> <output id="speed-out"></output></label>
+            <label>Seed <input id="seed" type="number" min="0" step="1" /></label>
+          </div>
+          <p id="status"></p>
+        </div>
+      </section>
+      <section class="right">
+        <canvas id="entropy" aria-label="Entropy against elapsed time"></canvas>
+        <canvas id="delta" aria-label="Reversal error against return time"></canvas>
+        <div class="panel">
+          <dl>
+            <dt>elapsed time t</dt><dd id="r-t"></dd>
+            <dt>Reverse at t_r</dt><dd id="r-tr"></dd>
+            <dt>return time s</dt><dd id="r-sret"></dd>
+            <dt>collisions per disk</dt><dd id="r-c"></dd>
+            <dt>|E/E₀ − 1|</dt><dd id="r-e"></dd>
+            <dt>S (8 × 8 cells)</dt><dd id="r-s"></dd>
+            <dt>κ = ⟨v⁴⟩ / ⟨v²⟩²</dt><dd id="r-k"></dd>
+            <dt>Δ</dt><dd id="r-d"></dd>
+            <dt>digits lost per collision per disk (live fit)</dt><dd id="r-fit"></dd>
+            <dt>at the end</dt><dd id="r-home"></dd>
+          </dl>
+          <p class="note" id="gate10"></p>
+        </div>
+      </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

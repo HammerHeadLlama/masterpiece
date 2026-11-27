@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "vitest run"
+    "test": "vitest run",
+    "measure": "node scripts/measured.mjs"
   },
   "devDependencies": {
     "typescript": "5.9.3",

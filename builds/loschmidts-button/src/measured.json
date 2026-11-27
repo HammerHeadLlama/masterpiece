@@ -1,0 +1,11 @@
+{
+  "source": "tests/sensitivity.test.ts (gate 10)",
+  "generated": "2026-11-27",
+  "seeds": 16,
+  "forwardTimePerDecade": 3.676,
+  "backwardTimePerDecade": 3.74,
+  "collisionRate": 0.1056,
+  "forwardCollisionsPerDecade": 0.3882,
+  "backwardCollisionsPerDecade": 0.3949,
+  "backwardOverForward": 1.017
+}
