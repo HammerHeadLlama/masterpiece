@@ -12,6 +12,7 @@ Ship: Sun 2026-11-22, shown to a friend.
    - Poincaré recurrence of the microstate is unobservable even at N = 4. The stretch is macrostate recurrence against Kac's lemma.
 4. Deploy like uv-catastrophe: static build into /docs/loschmidts-button, Pages serving main:/docs, Vite base './'.
 5. Event-driven dynamics, so there is no timestep and no timestep bound.
+6. (Added 2026-11-27, after M4.) Velocity and nudge directions are drawn by rejection from the unit disk and normalised with √, not as (cos θ, sin θ). Math.cos and Math.sin are implementation-approximated: Node 24 and Chromium 156 disagreed by one ulp on 19 of the 512 blob velocity components, and chaos turned that into a different run. With only + − × ÷ and √ (IEEE, correctly rounded in every engine) a seed gives the same bits in Node, the browser and the GIF. The direction is still uniform in [0, 2π).
 
 ## Goal and demo moment
 A gas spreads out of a tight blob and its entropy rises. Press Reverse and every velocity flips: the gas un-mixes, entropy falls, and the lattice re-forms. Wait longer before pressing, or nudge the disks by a thousandth of a diameter at the reversal, and it never comes home.

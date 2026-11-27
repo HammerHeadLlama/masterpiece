@@ -1,5 +1,5 @@
 import { Gas, SIGMA } from './gas';
-import { mulberry32 } from './prng';
+import { mulberry32, unitVector } from './prng';
 
 export const N_DISKS = 256;
 export const L_BOX = 80;
@@ -20,9 +20,9 @@ export function blob(seed: number): Gas {
       const i = ky * LATTICE_SIDE + kx;
       x[i] = LATTICE_ORIGIN + LATTICE_SPACING * kx;
       y[i] = LATTICE_ORIGIN + LATTICE_SPACING * ky;
-      const th = 2 * Math.PI * rng();
-      vx[i] = V0 * Math.cos(th);
-      vy[i] = V0 * Math.sin(th);
+      const [ux, uy] = unitVector(rng);
+      vx[i] = V0 * ux;
+      vy[i] = V0 * uy;
     }
   }
   return new Gas(L_BOX, x, y, vx, vy);
@@ -62,9 +62,9 @@ export function equilibrium(seed: number, relaxPerDisk = 10): Gas {
     }
   }
   for (let i = 0; i < N_DISKS; i++) {
-    const th = 2 * Math.PI * rng();
-    vx[i] = V0 * Math.cos(th);
-    vy[i] = V0 * Math.sin(th);
+    const [ux, uy] = unitVector(rng);
+    vx[i] = V0 * ux;
+    vy[i] = V0 * uy;
   }
   const gas = new Gas(L_BOX, x, y, vx, vy);
   while (gas.collisionsPerDisk() < relaxPerDisk) gas.step();

@@ -1,18 +1,14 @@
 // Recorder and analysis for the reversal: forward tape, return errors, horizon,
 // home count, collision-partner sequences, straight-line fits.
 import { Gas, SIGMA } from './gas';
-import { mulberry32 } from './prng';
+import { mulberry32, unitVector } from './prng';
 
 /** Unit nudge directions from a stream separate from the initial-condition stream. */
 export function nudgeDirections(seed: number, N: number): { ux: Float64Array; uy: Float64Array } {
   const rng = mulberry32((seed ^ 0x9e3779b9) >>> 0);
   const ux = new Float64Array(N);
   const uy = new Float64Array(N);
-  for (let i = 0; i < N; i++) {
-    const th = 2 * Math.PI * rng();
-    ux[i] = Math.cos(th);
-    uy[i] = Math.sin(th);
-  }
+  for (let i = 0; i < N; i++) [ux[i], uy[i]] = unitVector(rng);
   return { ux, uy };
 }
 
