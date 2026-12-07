@@ -71,7 +71,7 @@ export function renderCard(host: HTMLElement, nu: Nuclide, act: CardActions): vo
   }
 
   // decay neighbourhood
-  host.append(h('h3', '', 'Decay arrows'));
+  host.append(h('h2', 'sec', 'Decay arrows'));
   host.append(neighbourhood(nu, act));
 
   // actions
@@ -95,7 +95,7 @@ export function renderCard(host: HTMLElement, nu: Nuclide, act: CardActions): vo
   host.append(bar);
 
   if (key) {
-    host.append(h('h3', '', 'Level scheme'));
+    host.append(h('h2', 'sec', 'Level scheme'));
     const lv = h('div', 'lvwrap');
     renderLevels(lv, key);
     host.append(lv);
@@ -103,7 +103,7 @@ export function renderCard(host: HTMLElement, nu: Nuclide, act: CardActions): vo
 
   // periodic table + isotope strip
   if (nu.z === 0) return; // the free neutron has no place on the periodic table
-  host.append(h('h3', '', `${NAMES[nu.z]} in the periodic table`));
+  host.append(h('h2', 'sec', `${NAMES[nu.z]} in the periodic table`));
   const pt = h('div');
   renderPeriodic(pt, nu.z, (z) => {
     const iso = isotopes(z);
@@ -112,7 +112,7 @@ export function renderCard(host: HTMLElement, nu: Nuclide, act: CardActions): vo
     if (best) act.pick(best);
   });
   host.append(pt);
-  host.append(h('h3', '', `Isotopes of ${ELEMENTS[nu.z]} (${isotopes(nu.z).length})`));
+  host.append(h('h2', 'sec', `Isotopes of ${ELEMENTS[nu.z]} (${isotopes(nu.z).length})`));
   const strip = h('div');
   host.append(strip);
   renderStrip(strip, nu, act.pick);
