@@ -107,7 +107,7 @@ export function createView3D(host: HTMLElement, labels: HTMLElement, ev: View3DE
   const grid = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ transparent: true, opacity: 0.25 }));
   scene.add(grid);
 
-  const selBox = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0xd9480f }));
+  const selBox = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0xc2410c }));
   selBox.visible = false;
   scene.add(selBox);
   const hovBox = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x888888 }));
@@ -224,7 +224,7 @@ export function createView3D(host: HTMLElement, labels: HTMLElement, ev: View3DE
       a.cone.geometry.dispose();
     }
     arrows.clear();
-    const accent = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#d9480f');
+    const accent = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#c2410c');
     const steps = [...chainSteps.slice(0, chainShown).map((s) => ({ s, faint: false })), ...preview.map((s) => ({ s, faint: true }))];
     for (const { s, faint } of steps) {
       if (!ok[s.from.i] || !ok[s.to.i]) continue;

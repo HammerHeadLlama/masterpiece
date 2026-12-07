@@ -43,7 +43,7 @@ export const mount: MountStation = (host, nu) => {
       <label>N₀ <select data-k="n0">${[100, 1000, 10000, 100000].map((v) => `<option value="${v}"${v === 1000 ? ' selected' : ''}>${v.toLocaleString('en')}</option>`).join('')}</select></label>
       <label>Chain <select data-k="k">${all.slice(1).map((m, i) => `<option value="${i + 2}"${i + 2 === st.k ? ' selected' : ''}>to ${label(m)} (${i + 2})</option>`).join('')}</select></label>
       <label>Show <select data-k="view"><option value="activity">activity</option><option value="atoms">atoms</option></select></label>
-      <button type="button" class="bt-roll">Roll again</button>
+      <button type="button" class="btn bt-roll">Roll again</button>
       <span class="bt-seed" aria-live="polite"></span>
     </div>
     <div class="bt-plotwrap"><canvas class="bt-plot" role="img"></canvas></div>

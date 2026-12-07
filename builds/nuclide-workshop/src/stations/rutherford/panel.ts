@@ -52,9 +52,9 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
       <label>α energy E <input type="range" class="rf-E" min="1" max="60" step="0.1" value="7.7"> <output class="rf-Eo"></output> MeV</label>
       <label>r₀ <input type="range" class="rf-r0" min="1" max="1.6" step="0.01" value="1.2"> <output class="rf-r0o"></output> fm</label>
       <label>rate <select class="rf-rate"><option value="20">20 / frame</option><option value="100" selected>100 / frame</option><option value="400">400 / frame</option></select></label>
-      <button type="button" class="rf-run">Pause</button>
-      <button type="button" class="rf-reset">Reset</button>
-      <button type="button" class="rf-scan">Energy scan</button>
+      <button type="button" class="btn primary rf-run">Pause</button>
+      <button type="button" class="btn rf-reset">Reset</button>
+      <button type="button" class="btn rf-scan">Energy scan</button>
       <label class="rf-chk"><input type="checkbox" class="rf-log" checked> log y</label>
     </div>
     <div class="rf-grid">

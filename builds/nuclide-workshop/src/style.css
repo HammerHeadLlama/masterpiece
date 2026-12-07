@@ -5,7 +5,7 @@
   --muted: #6b6b70;
   --grid: #e7e5df;
   --border: #dedbd3;
-  --accent: #d9480f;
+  --accent: #c2410c; /* 5.2:1 on white, so accent text and the primary button pass 4.5:1 */
   --blue: #2563eb; --sum: #7c3aed;
   --font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-num: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -55,7 +55,8 @@ h3 { margin: var(--sp-5) 0 var(--sp-2); font-size: var(--fs-md); font-weight: 60
 .btn:hover { border-color: var(--muted); }
 .btn:active { transform: scale(0.97); }
 .btn:disabled { opacity: 0.45; cursor: default; }
-.btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+.btn.primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--fg)); }
 .btn.ghost { background: transparent; }
 .toggle { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; user-select: none; white-space: nowrap; }
 input[type='checkbox'], input[type='range'] { accent-color: var(--accent); }

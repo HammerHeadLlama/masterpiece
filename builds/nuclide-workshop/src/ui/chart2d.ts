@@ -125,7 +125,7 @@ export class Chart2D {
     const fg = css.getPropertyValue('--fg').trim() || '#111';
     const muted = css.getPropertyValue('--muted').trim() || '#666';
     const grid = css.getPropertyValue('--grid').trim() || '#ddd';
-    const accent = css.getPropertyValue('--accent').trim() || '#d9480f';
+    const accent = css.getPropertyValue('--accent').trim() || '#c2410c';
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, this.w, this.h);
     const [x0, x1, y0, y1] = this.window();

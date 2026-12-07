@@ -1,6 +1,6 @@
-.st-shell .sh-lead { margin: 0 0 0.6rem; color: var(--fg); max-width: 70ch; }
-.st-shell .sh-controls { display: flex; gap: 1.2rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.5rem; }
-.st-shell .sh-controls label { display: inline-flex; gap: 0.35rem; align-items: center; cursor: pointer; }
+.st-shell .sh-lead { margin: 0 0 var(--sp-2); color: var(--fg); max-width: 70ch; }
+.st-shell .sh-controls { display: flex; gap: var(--sp-4); align-items: center; flex-wrap: wrap; margin-bottom: var(--sp-2); }
+.st-shell .sh-controls label { display: inline-flex; gap: var(--sp-1); align-items: center; cursor: pointer; }
 .st-shell .sh-time { color: var(--muted); font-family: var(--font-num); font-size: var(--fs-ui); }
 .st-shell .sh-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--panel); }
 .st-shell .sh-svg svg { display: block; width: 100%; min-width: 720px; height: auto; }
@@ -26,11 +26,11 @@
 .st-shell svg .pp circle.on { fill: var(--sum); }
 .st-shell svg circle.off { fill: none; stroke: var(--muted); stroke-width: 0.8; }
 .st-shell svg .fermi { stroke: var(--accent); stroke-dasharray: 5 3; stroke-width: 1.2; }
-.st-shell .sh-read { margin-top: 0.7rem; }
+.st-shell .sh-read { margin-top: var(--sp-3); }
 .st-shell .sh-read table { border-collapse: collapse; font-size: var(--fs-ui); width: 100%; }
-.st-shell .sh-read th, .st-shell .sh-read td { text-align: left; padding: 0.25rem 0.5rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+.st-shell .sh-read th, .st-shell .sh-read td { text-align: left; padding: var(--sp-1) var(--sp-2); border-bottom: 1px solid var(--border); vertical-align: top; }
 .st-shell .sh-read td { font-family: var(--font-num); }
-.st-shell .sh-jp { margin: 0.6rem 0 0; }
+.st-shell .sh-jp { margin: var(--sp-2) 0 0; }
 .st-shell .ok { color: var(--blue); font-weight: 600; }
 .st-shell .warn { color: var(--accent); font-weight: 600; }
-.st-shell .sh-cap { color: var(--muted); max-width: 75ch; margin: 0.6rem 0 0; }
+.st-shell .sh-cap { color: var(--muted); max-width: 75ch; margin: var(--sp-2) 0 0; }

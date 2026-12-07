@@ -2,20 +2,20 @@
 /* follow the app theme, not just the OS: the toggle sets data-theme on <html> */
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .st-bateman { --bt-l: 66%; } }
 :root[data-theme='dark'] .st-bateman { --bt-l: 66%; }
-.st-bateman .bt-lead { color: var(--muted); margin: 0 0 0.6rem; max-width: 70ch; }
-.st-bateman .bt-controls { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin-bottom: 0.5rem; }
-.st-bateman .bt-controls label { display: inline-flex; gap: 0.35rem; align-items: center; }
+.st-bateman .bt-lead { color: var(--muted); margin: 0 0 var(--sp-2); max-width: 70ch; }
+.st-bateman .bt-controls { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); align-items: center; margin-bottom: var(--sp-2); }
+.st-bateman .bt-controls label { display: inline-flex; gap: var(--sp-1); align-items: center; }
 .st-bateman .bt-seed { color: var(--muted); font-variant-numeric: tabular-nums; }
 .st-bateman .bt-plotwrap { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--panel); }
 .st-bateman .bt-plot { display: block; width: 100%; height: clamp(260px, 42vh, 420px); }
-.st-bateman .bt-time { display: flex; gap: 0.6rem; align-items: center; margin: 0.5rem 0; }
-.st-bateman .bt-time input { flex: 1; accent-color: var(--accent); }
+.st-bateman .bt-time { display: flex; gap: var(--sp-2); align-items: center; margin: var(--sp-2) 0; }
+.st-bateman .bt-time input { flex: 1 }
 .st-bateman .bt-time output { min-width: 15ch; font-variant-numeric: tabular-nums; }
-.st-bateman .bt-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; font-size: var(--fs-ui); margin-bottom: 0.5rem; }
+.st-bateman .bt-legend { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); font-size: var(--fs-ui); margin-bottom: var(--sp-2); }
 .st-bateman i { display: inline-block; width: 0.7em; height: 0.7em; border-radius: 50%; margin-right: 0.3em; vertical-align: baseline; }
 .st-bateman .bt-tablewrap { overflow-x: auto; }
 .st-bateman .bt-table { border-collapse: collapse; font-size: var(--fs-ui); font-variant-numeric: tabular-nums; width: 100%; }
-.st-bateman .bt-table th, .st-bateman .bt-table td { padding: 0.2rem 0.5rem; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+.st-bateman .bt-table th, .st-bateman .bt-table td { padding: 3px var(--sp-2); text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
 .st-bateman .bt-table th[scope='row'], .st-bateman .bt-table thead th:first-child { text-align: left; }
-.st-bateman .bt-badge { display: inline-block; margin: 0.6rem 0 0; padding: 0.2rem 0.6rem; border-radius: var(--r-pill); border: 1px solid var(--accent); color: var(--accent); font-weight: 600; }
+.st-bateman .bt-badge { display: inline-block; margin: var(--sp-2) 0 0; padding: 3px var(--sp-2); border-radius: var(--r-pill); border: 1px solid var(--accent); color: var(--accent); font-weight: 600; }
 .st-bateman .bt-caption { color: var(--muted); font-size: var(--fs-ui); max-width: 80ch; }
