@@ -237,7 +237,7 @@ for (const p of PRESETS) {
   const b = document.createElement('button');
   b.type = 'button';
   b.dataset.key = p.key;
-  b.innerHTML = p.fig ? `${p.name}<small>${p.fig}</small>` : p.name;
+  b.textContent = p.name;
   b.addEventListener('click', () => applyPreset(p));
   $('presets').appendChild(b);
 }

@@ -141,16 +141,16 @@ const MAGIC_N = residualPeaks(SEMF, 'n').filter((n) => n >= 20);
 const listAnd = (v: number[]) => (v.length > 1 ? `${v.slice(0, -1).join(', ')} and ${v[v.length - 1]}` : `${v[0]}`);
 
 // ---- presets ------------------------------------------------------------
-export interface Preset { key: string; name: string; fig: string; x: AxisKey; y: AxisKey; h: AxisKey; colour: ColourMode; dim: 2 | 3; caption: string }
+export interface Preset { key: string; name: string; x: AxisKey; y: AxisKey; h: AxisKey; colour: ColourMode; dim: 2 | 3; caption: string }
 export const PRESETS: Preset[] = [
-  { key: 'segre', name: 'Segrè chart', fig: 'Fig 14', x: 'n', y: 'z', h: 'mpn', colour: 'cat', dim: 2,
+  { key: 'segre', name: 'Segrè chart', x: 'n', y: 'z', h: 'mpn', colour: 'cat', dim: 2,
     caption: 'Every measured nucleus by N and Z, coloured by its main decay mode. The black stable line bends away from N = Z as Coulomb repulsion grows.' },
-  { key: 'valley', name: 'Valley of stability', fig: 'Fig 13b', x: 'n', y: 'z', h: 'mpn', colour: 'cat', dim: 3,
+  { key: 'valley', name: 'Valley of stability', x: 'n', y: 'z', h: 'mpn', colour: 'cat', dim: 3,
     caption: `Height is atomic mass per nucleon. Nuclei roll downhill by decaying; the lowest point is the lake at ${label(EXTREMES.minMpn)}.` },
-  { key: 'bpa', name: 'B/A against A', fig: 'Fig 11', x: 'a', y: 'ba', h: 'mpn', colour: 'cat', dim: 2,
+  { key: 'bpa', name: 'B/A against A', x: 'a', y: 'ba', h: 'mpn', colour: 'cat', dim: 2,
     caption: `Binding energy per nucleon peaks at ${label(EXTREMES.maxBA)}. Fusion climbs the left slope, fission the right.` },
-  { key: 'shell', name: 'Shell residual', fig: 'SEMF', x: 'n', y: 'resid', h: 'resid', colour: 'cat', dim: 2,
+  { key: 'shell', name: 'Shell residual', x: 'n', y: 'resid', h: 'resid', colour: 'cat', dim: 2,
     caption: `Measured binding minus the fitted liquid drop. Ridges near N = ${listAnd(MAGIC_N)} mark the magic numbers.` },
-  { key: 'hl', name: 't½ landscape', fig: '', x: 'n', y: 'z', h: 'loghl', colour: 'loghl', dim: 3,
+  { key: 'hl', name: 't½ landscape', x: 'n', y: 'z', h: 'loghl', colour: 'loghl', dim: 3,
     caption: `Height and colour are log₁₀ half-life. Stability is a narrow ridge; measured half-lives span ${Math.round(HL_SPAN[1] - HL_SPAN[0])} orders of magnitude.` },
 ];
