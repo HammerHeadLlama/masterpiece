@@ -1,0 +1,21 @@
+.st-rutherford .rf-lede, .st-rutherford .rf-note { color: var(--muted); font-size: 0.9rem; margin: 0.25rem 0 0.75rem; max-width: 70ch; }
+.st-rutherford .rf-controls { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin-bottom: 0.75rem; }
+.st-rutherford .rf-controls label { display: inline-flex; gap: 0.4rem; align-items: center; font-size: 0.9rem; }
+.st-rutherford .rf-controls output { font-family: var(--font-num); min-width: 3.2em; display: inline-block; text-align: right; }
+.st-rutherford .rf-controls input[type='range'] { width: 9rem; accent-color: var(--accent); }
+.st-rutherford .rf-controls button { font: inherit; font-size: 0.9rem; padding: 0.25rem 0.7rem; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--fg); cursor: pointer; }
+.st-rutherford .rf-controls button:hover:not(:disabled) { border-color: var(--accent); }
+.st-rutherford .rf-controls button:disabled { opacity: 0.6; cursor: progress; }
+.st-rutherford .rf-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 1rem; }
+.st-rutherford figure { margin: 0; }
+.st-rutherford canvas { width: 100%; display: block; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); }
+.st-rutherford .rf-tracks { aspect-ratio: 1 / 1; max-height: 340px; }
+.st-rutherford .rf-hist { height: 340px; }
+.st-rutherford .rf-scanplot { height: 260px; }
+.st-rutherford figcaption { color: var(--muted); font-size: 0.8rem; margin-top: 0.3rem; }
+.st-rutherford .rf-read { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.3rem 1rem; margin: 0.9rem 0; }
+.st-rutherford .rf-read div { display: flex; justify-content: space-between; gap: 0.5rem; border-bottom: 1px solid var(--grid); padding: 0.15rem 0; }
+.st-rutherford .rf-read dt { color: var(--muted); font-size: 0.85rem; }
+.st-rutherford .rf-read dd { margin: 0; font-family: var(--font-num); font-size: 0.85rem; text-align: right; }
+.st-rutherford .rf-scanbox { margin-top: 0.5rem; }
+@media (max-width: 720px) { .st-rutherford .rf-grid { grid-template-columns: 1fr; } }
