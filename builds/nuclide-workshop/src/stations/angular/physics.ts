@@ -172,3 +172,13 @@ function invert3(M: Float64Array[]): number[][] {
 }
 
 export const DEG = Math.PI / 180;
+
+/** Expected fit coefficients for two equal cones: W_eff/W_eff(90°) = 1 + a2 c² + a4 c⁴. */
+export function effCoeffs(alpha: number, iso = false): { a2: number; a4: number } {
+  if (iso) return { a2: 0, a4: 0 };
+  const { A2, A4 } = legendreForm();
+  const B2 = qk(2, alpha) ** 2 * A2, B4 = qk(4, alpha) ** 2 * A4;
+  // P2 = (3c² − 1)/2, P4 = (35c⁴ − 30c² + 3)/8
+  const c0 = 1 - B2 / 2 + (3 * B4) / 8;
+  return { a2: ((3 * B2) / 2 - (30 * B4) / 8) / c0, a4: ((35 * B4) / 8) / c0 };
+}
