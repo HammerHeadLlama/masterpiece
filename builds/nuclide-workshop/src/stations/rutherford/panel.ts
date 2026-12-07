@@ -2,6 +2,7 @@ import type { Nuclide } from '../../physics/nuclides';
 import { label } from '../../physics/nuclides';
 import { Rng } from '../../physics/rng';
 import type { MountStation } from '../types';
+import { THEME_EVENT } from '../../ui/teacher';
 import {
   LIVE_OPTS, bMaxFor, binIndex, chiSquare, degEdges, derive, dNdTheta, expectedInBin, fire,
   recoverR, scanEnergy, touchedFraction, type Derived, type ScanPoint, type Setup,
@@ -339,6 +340,8 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
   scanBtn.addEventListener('click', onScan);
   logChk.addEventListener('change', onLog);
   const ro = new ResizeObserver(() => { dirty = true; });
+  const onTheme = () => { dirty = true; };
+  addEventListener(THEME_EVENT, onTheme);
   ro.observe(host);
 
   let raf = 0, alive = true;
@@ -359,6 +362,7 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
     alive = false;
     cancelAnimationFrame(raf);
     ro.disconnect();
+    removeEventListener(THEME_EVENT, onTheme);
     eIn.removeEventListener('input', onSlide);
     rIn.removeEventListener('input', onSlide);
     runBtn.removeEventListener('click', onRun);

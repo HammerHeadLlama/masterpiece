@@ -1,5 +1,6 @@
 import './bateman.css';
 import type { MountStation } from '../types';
+import { THEME_EVENT } from '../../ui/teacher';
 import { label, type Nuclide } from '../../physics/nuclides';
 import { batemanFractions, chainMembers, chainModel, expectedDecays, relActivity, type ChainModel } from './bateman';
 import { atomsAt, decaysIn, rollDice, type DiceRun } from './dice';
@@ -209,14 +210,13 @@ export const mount: MountStation = (host, nu) => {
   slider.addEventListener('input', onSlide);
   const ro = new ResizeObserver(() => draw());
   ro.observe(canvas);
-  const mq = matchMedia('(prefers-color-scheme: dark)');
   const onScheme = () => draw();
-  mq.addEventListener('change', onScheme);
+  addEventListener(THEME_EVENT, onScheme);
   rebuild(true);
 
   return () => {
     ro.disconnect();
-    mq.removeEventListener('change', onScheme);
+    removeEventListener(THEME_EVENT, onScheme);
     host.removeEventListener('change', onChange);
   };
 };

@@ -5,7 +5,7 @@ import {
   type AxisKey, type ColourMode, type Preset,
 } from './ui/axes';
 import { Chart2D } from './ui/chart2d';
-import { TEACHER_EVENT } from './ui/teacher';
+import { TEACHER_EVENT, THEME_EVENT } from './ui/teacher';
 import { renderCard } from './ui/card';
 import { ELEMENTS, isotopes } from './ui/periodic';
 import type { View3D } from './ui/view3d-types';
@@ -81,6 +81,7 @@ function refreshColours() {
   view3d?.setColours(c);
   renderLegend();
   if (state.selected) renderSelected();
+  dispatchEvent(new Event(THEME_EVENT));
 }
 
 function renderLegend() {

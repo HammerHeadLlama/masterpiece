@@ -7,7 +7,7 @@ import { erf, netArea, WIN, type Area } from '../physics/peakarea';
 import { Rng } from '../physics/rng';
 import { emitter, type Emitter, type SourceKey } from '../physics/source';
 import { SPECTRO_SOURCES } from './spectro-sources';
-import { cfont, isTeacher, TEACHER_EVENT } from './teacher';
+import { cfont, isTeacher, TEACHER_EVENT, THEME_EVENT } from './teacher';
 
 const NB = 4096;
 const E_MAX = 3000; // keV
@@ -464,6 +464,7 @@ function wire() {
   cv.addEventListener('pointerleave', () => { st.hoverX = null; $('sp-tip').hidden = true; draw(); });
   new ResizeObserver(() => draw()).observe(cv);
   addEventListener(TEACHER_EVENT, () => draw());
+  addEventListener(THEME_EVENT, () => draw());
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !$('spectro').hidden && !(e.target instanceof HTMLInputElement)) close();
   });

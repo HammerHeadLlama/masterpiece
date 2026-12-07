@@ -1,6 +1,7 @@
 import type { Nuclide } from '../../physics/nuclides';
 import { get, label } from '../../physics/nuclides';
 import type { MountStation } from '../types';
+import { THEME_EVENT } from '../../ui/teacher';
 import {
   KE2, R0_DEFAULT, V0_DEFAULT, alphaBranch, emitters, gateSet, gnLines, halfLifeSpan, measuredLog10T,
   modelStats, predict, predictFor, reducedMassMeV, type Emitter, type GamowResult,
@@ -286,12 +287,15 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
   barrierCv.addEventListener('pointermove', onBarrierMove);
   gnCv.addEventListener('pointermove', onGnMove);
   const ro = new ResizeObserver(() => { drawBarrier(); drawGN(); });
+  const onTheme = () => { drawBarrier(); drawGN(); };
+  addEventListener(THEME_EVENT, onTheme);
   ro.observe(host);
   out.textContent = r0.toFixed(2);
   stats();
   draw();
   return () => {
     ro.disconnect();
+    removeEventListener(THEME_EVENT, onTheme);
     slider.removeEventListener('input', onSlide);
     barrierCv.removeEventListener('pointermove', onBarrierMove);
     gnCv.removeEventListener('pointermove', onGnMove);

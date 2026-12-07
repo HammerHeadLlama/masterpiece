@@ -4,3 +4,5 @@ export const isTeacher = (): boolean => document.body.classList.contains('teache
 export const cfont = (px: number, family: string): string => `${(px * (isTeacher() ? 1.35 : 1)).toFixed(1)}px ${family}`;
 /** Fired on window when teacher mode toggles, so canvases redraw. */
 export const TEACHER_EVENT = 'teachermode';
+/** Fired on window after the light/dark theme changes (toggle or OS); canvases repaint from the new CSS vars. */
+export const THEME_EVENT = 'themechange';
