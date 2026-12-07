@@ -7,6 +7,7 @@ import {
 import { Chart2D } from './ui/chart2d';
 import { renderCard } from './ui/card';
 import { ELEMENTS, isotopes } from './ui/periodic';
+import type { View3D } from './ui/view3d-types';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -23,14 +24,6 @@ const state = {
 };
 
 // ---- hooks filled by later modules (3D view, spectrometer) ---------------
-export interface View3D {
-  show(on: boolean): void;
-  setAxes(x: AxisKey, y: AxisKey, h: AxisKey): void;
-  setColours(c: Uint8ClampedArray): void;
-  setSelected(i: number): void;
-  setChain(steps: ChainStep[], shown: number): void;
-  resetView(): void;
-}
 let view3d: View3D | null = null;
 let view3dLoading: Promise<View3D> | null = null;
 let openSpectro: ((key: string) => void) | null = null;
@@ -341,3 +334,7 @@ window.addEventListener('keydown', (e) => {
 const initial = parseNuclide(decodeURIComponent(location.hash.slice(1))) ?? get(27, 33)!;
 applyPreset(PRESETS[0]);
 select(initial);
+window.addEventListener('hashchange', () => {
+  const nu = parseNuclide(decodeURIComponent(location.hash.slice(1)));
+  if (nu && nu !== state.selected) select(nu);
+});
