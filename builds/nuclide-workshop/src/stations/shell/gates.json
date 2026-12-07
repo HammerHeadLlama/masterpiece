@@ -1,0 +1,6 @@
+[
+  { "gate": "shell.1", "check": "harmonic-oscillator limit of the Numerov solver (ħω = 10 MeV, h = 0.005 fm): E = ħω(N + 3/2) for N ≤ 6; shell occupancy (N+1)(N+2)", "tolerance": "relative 1e-6; occupancy exact", "prototype": "worst 7.3e-8; 2, 6, 12, 20, 30, 42, 56", "lines": 1 },
+  { "gate": "shell.2", "check": "Woods–Saxon + spin–orbit levels, Numerov shooting vs Richardson finite differences: Pb-208 n, Pb-208 p (Coulomb), O-16 n", "tolerance": "same n l j labels; max |ΔE| ≤ 1e-4 MeV", "prototype": "29, 19, 5 levels; 8.96e-6, 7.75e-6, 2.07e-5 MeV", "lines": 1 },
+  { "gate": "shell.3", "check": "largest level gaps (no magic numbers supplied): Pb-208 n six with spin–orbit; Ni-56 n four with spin–orbit; Pb-208 n six without", "tolerance": "exact sets {2,8,20,50,82,126}; {2,8,20,28}; {2,8,20,40,92,138}", "prototype": "as the tolerance column", "lines": 1 },
+  { "gate": "shell.4", "check": "single-particle ground-state Jπ vs dataset for 19 odd-A nuclides one nucleon from a closure (N-15 … Bi-209)", "tolerance": "19/19 hits", "prototype": "19/19", "lines": 1 }
+]
