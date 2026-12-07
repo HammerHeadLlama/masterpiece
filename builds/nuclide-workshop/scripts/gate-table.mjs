@@ -4,7 +4,7 @@
 //
 //   npm run readme:gates -- --browser-checked=2026-12-07
 import { execSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -30,7 +30,7 @@ if (!summary || summary[1] !== summary[2] || /\bfailed\b/.test(plain)) {
 }
 
 const logs = {};
-for (const m of plain.matchAll(/^\[gate(\d+)\] (.*)$/gm)) (logs[m[1]] ??= []).push(m[2].trim());
+for (const m of plain.matchAll(/^\[gate([\w.]+)\] (.*)$/gm)) (logs[m[1]] ??= []).push(m[2].trim());
 const measured = (g, n) => {
   const l = logs[g] ?? [];
   if (l.length !== n) throw new Error(`gate ${g}: expected ${n} log lines, got ${l.length}`);
@@ -54,6 +54,16 @@ const rows = [
   ['12', 'per-decay photon yields over 1e6 decays', 'within 4σ of the tables', 'n/a', measured(12, 5)],
   ['13', 'sideband net peak area vs true full-energy events', '|z| < 4', 'n/a', measured(13, 3)],
 ];
+// Station gates: src/stations/<id>/gates.json = [{ "gate": "bateman.1", "check": "...", "tolerance": "...",
+// "prototype": "...", "lines": 1 }]. Tests print "[gatebateman.1] <measured>" exactly `lines` times.
+const stationsDir = join(root, 'src', 'stations');
+if (existsSync(stationsDir)) {
+  for (const id of readdirSync(stationsDir).sort()) {
+    const f = join(stationsDir, id, 'gates.json');
+    if (!existsSync(f)) continue;
+    for (const g of JSON.parse(readFileSync(f, 'utf8'))) rows.push([g.gate, g.check, g.tolerance, g.prototype ?? 'n/a', measured(g.gate, g.lines)]);
+  }
+}
 const table = [
   `| ${rows[0].join(' | ')} |`,
   `|${rows[0].map(() => '---').join('|')}|`,

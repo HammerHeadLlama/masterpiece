@@ -6,6 +6,7 @@ export { EXTREMES };
 import { ELEMENTS, NAMES, renderPeriodic, renderStrip, isotopes } from './periodic';
 import { renderLevels, schemeKeyFor } from './levels';
 import { SPECTRO_SOURCES } from './spectro-sources';
+import { openStation, stationsFor } from '../stations/registry';
 
 export interface CardActions {
   pick(nu: Nuclide): void;
@@ -84,6 +85,12 @@ export function renderCard(host: HTMLElement, nu: Nuclide, act: CardActions): vo
     const sb = h('button', 'btn primary', 'Open spectrometer') as HTMLButtonElement;
     sb.addEventListener('click', () => act.spectrometer(key));
     bar.append(sb);
+  }
+  for (const st of stationsFor(nu)) {
+    const b = h('button', 'btn', st.button) as HTMLButtonElement;
+    b.dataset.station = st.id;
+    b.addEventListener('click', () => void openStation(st.id, nu));
+    bar.append(b);
   }
   host.append(bar);
 
