@@ -1,0 +1,8 @@
+[
+  { "gate": "rutherford.1", "check": "integrated α deflection vs 2 arctan(d/2b), b/d = 0.01–100", "tolerance": "≤ 1e-8 rad", "prototype": "4.7e-11", "lines": 1 },
+  { "gate": "rutherford.2", "check": "energy and angular momentum conservation per trajectory (r ≤ 1000 d)", "tolerance": "≤ 1e-10 relative", "prototype": "9.3e-13, 1.9e-12", "lines": 1 },
+  { "gate": "rutherford.3", "check": "numerical closest approach vs (d/2)(1 + √(1 + (2b/d)²))", "tolerance": "≤ 1e-9 relative", "prototype": "6.4e-13", "lines": 1 },
+  { "gate": "rutherford.4", "check": "Au-197 at 7.7 MeV, 2e5 α: histogram 20°–180° vs Rutherford, no free normalisation", "tolerance": "χ²/dof < 2.6, max |z| < 4, 0 touched", "prototype": "χ²/dof mean 0.93, p99 2.11; max |z| p99 3.04", "lines": 1 },
+  { "gate": "rutherford.5", "check": "Au-197 at 40 MeV: touched count vs N(R² − Rd)/b_max²", "tolerance": "|z| < 4 (binomial)", "prototype": "p = 0.02691; z s.d. 1.00", "lines": 1 },
+  { "gate": "rutherford.6", "check": "r₀ recovered from a 10–60 MeV scan (min inferred closest approach)", "tolerance": "≤ 1e-3 relative", "prototype": "mean 2.7e-5, max 1.9e-4", "lines": 1 }
+]
