@@ -1,0 +1,7 @@
+[
+  { "gate": "bateman.1", "check": "Divided-difference Bateman vs Radau IIA stiff solver, U-238/U-235/Th-232 chains, 60 log times 1e-8…10^18.5 s, cells with A ≥ 1e-12·A1(0)", "tolerance": "max rel ≤ 1e-9", "prototype": "5.1e-13, 2.6e-13, 2.0e-13", "lines": 1 },
+  { "gate": "bateman.2", "check": "Monte-Carlo mean vs Bateman, N0 = 1000, 400 seeds, U-238 and Th-232: atoms (binomial z) and decays per bin (Poisson z) for every member; χ² over the parent's decays per bin (independent cells)", "tolerance": "every |z| < 4; χ²/dof < 1.5", "prototype": "max |z| U-238 2.20/1.88, Th-232 1.29/1.69", "lines": 2 },
+  { "gate": "bateman.3", "check": "Conservation: MC Σ N = N0 exactly; analytic Σ N/N0 = 1", "tolerance": "exact; ≤ 1e-12", "prototype": "true; 4.4e-16", "lines": 1 },
+  { "gate": "bateman.4", "check": "Equal λ vs t^k e^-t/k!; near-equal λ (δ = 1e-12…1e-2) finite and vs Radau", "tolerance": "≤ 1e-12; ≤ 1e-9", "prototype": "9.7e-14; 1.9e-11", "lines": 1 },
+  { "gate": "bateman.5", "check": "U-238 chain at 1e8 y: A_n/A1 vs ∏λk/(λk−λ1) and vs 1; MC decay ratios in the 1e16 s bin", "tolerance": "≤ 1e-9; < 1e-4; |z| < 4", "prototype": "6.7e-16; 7.2e-5; n/a", "lines": 1 }
+]
