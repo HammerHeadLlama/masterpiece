@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nuclide Workshop</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Nuclide Workshop</h1>
+        <p>Every measured nucleus on one chart, with a gamma spectrometer one click away. Data: IAEA LiveChart (ENSDF / AME), NIST XCOM.</p>
+      </div>
+      <div class="head-tools">
+        <label class="toggle"><input type="checkbox" id="teacher" /> Teacher mode</label>
+        <button class="btn ghost" id="theme" type="button" title="Toggle light / dark">◐</button>
+      </div>
+    </header>
+
+    <nav class="presets" id="presets" aria-label="Presets"></nav>
+
+    <section class="toolbar" aria-label="Chart controls">
+      <div class="seg" role="group" aria-label="View">
+        <button type="button" id="v2d" class="on">2D</button>
+        <button type="button" id="v3d">3D</button>
+      </div>
+      <label>X <select id="ax-x"></select></label>
+      <label>Y <select id="ax-y"></select></label>
+      <label class="only3d">Height <select id="ax-h"></select></label>
+      <label>Colour
+        <select id="colour">
+          <option value="cat">Decay mode</option>
+          <option value="loghl">log₁₀ half-life</option>
+          <option value="ba">B/A</option>
+        </select>
+      </label>
+      <label class="search">Find <input id="find" list="nuclist" placeholder="Co-60, U238, Fe…" autocomplete="off" /></label>
+      <datalist id="nuclist"></datalist>
+      <button class="btn ghost" type="button" id="reset-view">Reset view</button>
+    </section>
+
+    <div class="caption" id="caption" hidden></div>
+
+    <main>
+      <section class="chart-wrap" id="chart-wrap">
+        <canvas id="c2d" aria-label="Nuclide chart"></canvas>
+        <div id="c3d-host" hidden></div>
+        <div id="labels3d" class="labels3d"></div>
+        <div class="legend" id="legend"></div>
+        <div class="tip" id="tip" hidden></div>
+        <div class="chainbar" id="chainbar" hidden>
+          <button class="btn ghost" id="ch-prev" type="button">◀</button>
+          <button class="btn ghost" id="ch-play" type="button">Play</button>
+          <button class="btn ghost" id="ch-next" type="button">▶</button>
+          <span id="ch-text"></span>
+          <button class="btn ghost" id="ch-close" type="button">✕</button>
+        </div>
+        <div class="hint">Scroll to zoom · drag to pan · double-click to reset · click a nucleus</div>
+      </section>
+      <aside class="card" id="card"></aside>
+    </main>
+
+    <section class="spectro" id="spectro" hidden>
+      <div class="spectro-head">
+        <h2 id="sp-title">Gamma spectrometer</h2>
+        <button class="btn ghost" id="sp-close" type="button">Close</button>
+      </div>
+      <div class="spectro-body">
+        <div class="sp-controls">
+          <label>Source <select id="sp-source"></select></label>
+          <label>Detector
+            <select id="sp-det">
+              <option value="nai">NaI(Tl) 3″×3″</option>
+              <option value="hpge">HPGe</option>
+            </select>
+          </label>
+          <label>Distance <input type="range" id="sp-d" min="0.5" max="25" step="0.5" value="10" /> <output id="sp-d-out">10 cm</output></label>
+          <label>Speed <input type="range" id="sp-speed" min="1" max="5" step="1" value="3" /> <output id="sp-speed-out"></output></label>
+          <label class="toggle"><input type="checkbox" id="sp-corr" checked /> γγ angular correlation</label>
+          <label class="toggle"><input type="checkbox" id="sp-log" checked /> Log scale</label>
+          <div class="row">
+            <button class="btn primary" id="sp-run" type="button">Pause</button>
+            <button class="btn ghost" id="sp-reset" type="button">Reset</button>
+          </div>
+          <div class="sp-stats" id="sp-stats"></div>
+        </div>
+        <div class="sp-plot">
+          <canvas id="sp-canvas" aria-label="Pulse-height spectrum"></canvas>
+          <div class="tip" id="sp-tip" hidden></div>
+        </div>
+        <div class="sp-table" id="sp-table"></div>
+      </div>
+      <p class="note" id="sp-note"></p>
+    </section>
+
+    <footer>
+      <p>Physics: semi-empirical mass formula fitted live to measured masses; Q values from mass excesses; Klein–Nishina Compton scattering and Monte Carlo photon transport in a cylindrical detector. Every number on this page is computed in your browser.</p>
+    </footer>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

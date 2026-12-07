@@ -1,0 +1,1 @@
+function e(e,t,n){return{show(){},setAxes(){},setColours(){},setSelected(){},setChain(){},resetView(){}}}export{e as createView3D};
