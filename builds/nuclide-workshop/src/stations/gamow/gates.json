@@ -1,0 +1,8 @@
+[
+  { "gate": "gamow.1", "check": "numeric WKB Gamow factor (Simpson, 20000 panels) vs closed-form arccos expression, every α emitter with Qα > 0", "tolerance": "n exact; ≤ 1e-9 relative", "prototype": "761; 1.6e-12", "lines": 1 },
+  { "gate": "gamow.2", "check": "predicted vs measured α partial log₁₀ t½, even-even α-dominated (r₀ = 1.2 fm, V₀ = 35 MeV well)", "tolerance": "n exact; RMS ≤ 1.10 dex", "prototype": "127; 0.996 (bias −0.934)", "lines": 1 },
+  { "gate": "gamow.3", "check": "OLS slope and Pearson r of measured vs predicted log₁₀ t½ (same set)", "tolerance": "slope 1 ± 0.05; r ≥ 0.995", "prototype": "0.990; 0.9990", "lines": 1 },
+  { "gate": "gamow.4", "check": "Geiger–Nuttall fit log₁₀ t½ vs Z_d/√Qα per Z (≥ 5 even-even α-dominated)", "tolerance": "Z list exact; every r ≥ 0.98", "prototype": "Z 78, 84–100 even (10); min 0.9923", "lines": 1 },
+  { "gate": "gamow.5", "check": "span of measured α partial half-lives (orders of magnitude)", "tolerance": "n, extremes exact; span ± 0.01", "prototype": "555; Be-8 to Bi-209; 42.89", "lines": 1 },
+  { "gate": "gamow.6", "check": "spot checks G and predicted log₁₀ t½: U-238, Po-212", "tolerance": "± 0.01 each", "prototype": "88.006, 16.689; 32.295, −7.545", "lines": 2 }
+]
