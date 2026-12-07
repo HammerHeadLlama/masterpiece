@@ -1,4 +1,4 @@
-.st-bateman { --bt-l: 42%; }
+.st-bateman { --bt-l: 34%; } /* every hue at least 3:1 on the white panel (worst: yellow, 3.25:1) */
 /* follow the app theme, not just the OS: the toggle sets data-theme on <html> */
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .st-bateman { --bt-l: 66%; } }
 :root[data-theme='dark'] .st-bateman { --bt-l: 66%; }
@@ -12,7 +12,7 @@
 .st-bateman .bt-time input { flex: 1 }
 .st-bateman .bt-time output { min-width: 15ch; font-variant-numeric: tabular-nums; }
 .st-bateman .bt-legend { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); font-size: var(--fs-ui); margin-bottom: var(--sp-2); }
-.st-bateman i { display: inline-block; width: 0.7em; height: 0.7em; border-radius: 50%; margin-right: 0.3em; vertical-align: baseline; }
+.st-bateman .bt-key { display: inline-block; margin-right: var(--sp-1); vertical-align: -1px; overflow: visible; }
 .st-bateman .bt-tablewrap { overflow-x: auto; }
 .st-bateman .bt-table { border-collapse: collapse; font-size: var(--fs-ui); font-variant-numeric: tabular-nums; width: 100%; }
 .st-bateman .bt-table th, .st-bateman .bt-table td { padding: 3px var(--sp-2); text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }

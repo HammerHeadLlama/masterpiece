@@ -2,7 +2,7 @@ import type { Nuclide } from '../../physics/nuclides';
 import { label } from '../../physics/nuclides';
 import { Rng } from '../../physics/rng';
 import type { MountStation } from '../types';
-import { THEME_EVENT } from '../../ui/teacher';
+import { cfont, TEACHER_EVENT, THEME_EVENT } from '../../ui/teacher';
 import {
   LIVE_OPTS, bMaxFor, binIndex, chiSquare, degEdges, derive, dNdTheta, expectedInBin, fire,
   recoverR, scanEnergy, touchedFraction, type Derived, type ScanPoint, type Setup,
@@ -152,7 +152,7 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
     const bar = [1, 2, 5, 10].map((m) => m * p).filter((v) => v <= raw).pop() ?? p;
     g.strokeStyle = fg; g.lineWidth = 2;
     g.beginPath(); g.moveTo(12, h - 14); g.lineTo(12 + bar * sc, h - 14); g.stroke();
-    g.fillStyle = fg; g.font = '11px ' + css('--font-num');
+    g.fillStyle = fg; g.font = cfont(11, css('--font-num'));
     g.fillText(`${fmt(bar, 2)} fm`, 12, h - 20);
     g.fillText('beam →', 12, 16);
     cTracks.setAttribute('aria-label', `Trajectories: ${tracks.length} shown, view ±${fmt(W)} fm, d = ${fmt(dv.d)} fm, R = ${fmt(dv.R)} fm`);
@@ -177,7 +177,7 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
     };
     const X = (th: number) => L + (pw * th) / Math.PI;
     // axes + grid
-    g.strokeStyle = grid; g.fillStyle = muted; g.font = '11px ' + css('--font-num'); g.lineWidth = 1;
+    g.strokeStyle = grid; g.fillStyle = muted; g.font = cfont(11, css('--font-num')); g.lineWidth = 1;
     for (let d = 0; d <= 180; d += 30) {
       g.beginPath(); g.moveTo(X(d * DEG), T); g.lineTo(X(d * DEG), T + ph); g.stroke();
       g.fillText(`${d}°`, X(d * DEG) - 8, h - 12);
@@ -225,7 +225,7 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
     if (dv.thetaC != null) {
       g.strokeStyle = acc; g.setLineDash([4, 3]); g.lineWidth = 1.5;
       g.beginPath(); g.moveTo(X(dv.thetaC), T); g.lineTo(X(dv.thetaC), T + ph); g.stroke();
-      g.setLineDash([]); g.fillStyle = acc; g.font = '11px ' + css('--font-num');
+      g.setLineDash([]); g.fillStyle = acc; g.font = cfont(11, css('--font-num'));
       g.fillText(`θc ${fmt(dv.thetaC / DEG)}°`, Math.min(X(dv.thetaC) + 4, L + pw - 70), T + 12);
     }
     const tot = elastic.reduce((a, b) => a + b, 0);
@@ -271,7 +271,7 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
     const L = 40, Rm = 10, T = 10, B = 28, pw = w - L - Rm, ph = h - T - B;
     const fg = css('--fg'), muted = css('--muted'), acc = css('--accent'), blue = css('--blue'), grid = css('--grid');
     const xmax = 3 * dv.R, X = (r: number) => L + (pw * r) / xmax, Y = (v: number) => T + ph * (1 - v / 1.4);
-    g.strokeStyle = grid; g.fillStyle = muted; g.font = '11px ' + css('--font-num'); g.lineWidth = 1;
+    g.strokeStyle = grid; g.fillStyle = muted; g.font = cfont(11, css('--font-num')); g.lineWidth = 1;
     for (let v = 0; v <= 1.4001; v += 0.2) {
       g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(L + pw, Y(v)); g.stroke();
       g.fillText(v.toFixed(1), 6, Y(v) + 3);
@@ -293,7 +293,7 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
     if (scanResult) {
       g.strokeStyle = acc; g.lineWidth = 1.5;
       g.beginPath(); g.moveTo(X(scanResult.R), T); g.lineTo(X(scanResult.R), T + ph); g.stroke();
-      g.fillStyle = acc; g.font = '11px ' + css('--font-num');
+      g.fillStyle = acc; g.font = cfont(11, css('--font-num'));
       g.fillText(`R̂ ${fmt(scanResult.R, 4)} fm`, Math.min(X(scanResult.R) + 4, L + pw - 90), T + 12);
     }
     const E0 = scan ? scan.energies[0] : pts[0]?.E, E1 = scan ? scan.energies[SCAN_STEPS - 1] : pts[pts.length - 1]?.E;
@@ -342,6 +342,7 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
   const ro = new ResizeObserver(() => { dirty = true; });
   const onTheme = () => { dirty = true; };
   addEventListener(THEME_EVENT, onTheme);
+  addEventListener(TEACHER_EVENT, onTheme);
   ro.observe(host);
 
   let raf = 0, alive = true;
@@ -363,6 +364,7 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
     cancelAnimationFrame(raf);
     ro.disconnect();
     removeEventListener(THEME_EVENT, onTheme);
+    removeEventListener(TEACHER_EVENT, onTheme);
     eIn.removeEventListener('input', onSlide);
     rIn.removeEventListener('input', onSlide);
     runBtn.removeEventListener('click', onRun);

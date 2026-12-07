@@ -1,7 +1,7 @@
 import type { Nuclide } from '../../physics/nuclides';
 import { get, label } from '../../physics/nuclides';
 import type { MountStation } from '../types';
-import { THEME_EVENT } from '../../ui/teacher';
+import { cfont, TEACHER_EVENT, THEME_EVENT } from '../../ui/teacher';
 import {
   KE2, R0_DEFAULT, V0_DEFAULT, alphaBranch, emitters, gateSet, gnLines, halfLifeSpan, measuredLog10T,
   modelStats, predict, predictFor, reducedMassMeV, type Emitter, type GamowResult,
@@ -142,7 +142,7 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
     const Y = (v: number) => m.t + (1 - (v - vmin) / (vmax - vmin)) * (h - m.t - m.b);
     barrierMap = { x: X, rAt: (px) => ((px - m.l) / (w - m.l - m.r)) * rmax, ox: m.l, ow: w - m.l - m.r };
     const fg = css('--fg'), muted = css('--muted'), grid = css('--grid'), acc = css('--accent'), blue = css('--blue');
-    ctx.font = '11px system-ui, sans-serif';
+    ctx.font = cfont(11, 'system-ui, sans-serif');
     // axes
     ctx.strokeStyle = grid; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(m.l, Y(0)); ctx.lineTo(w - m.r, Y(0)); ctx.stroke();
@@ -171,15 +171,22 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
     ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(X(res.r), Y(res.q)); ctx.lineTo(X(res.b), Y(res.q)); ctx.stroke();
     ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(X(res.b), Y(res.q)); ctx.lineTo(X(rmax), Y(res.q)); ctx.stroke();
     // labels
-    ctx.fillStyle = blue; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
-    ctx.fillText(`Qα = ${res.q.toFixed(2)} MeV`, X(res.b) + 4, Y(res.q) - 2);
-    ctx.fillStyle = fg; ctx.textBaseline = 'bottom';
-    ctx.fillText(`V(R) = ${res.vR.toFixed(1)} MeV`, X(res.r) + 4, Y(res.vR) + 12);
+    // Qα sits at the right end of its own line, so it never runs off the plot when b is near rmax.
+    ctx.fillStyle = blue; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+    ctx.fillText(`Qα = ${res.q.toFixed(2)} MeV`, X(rmax) - 2, Y(res.q) - 3);
+    // V(R) above the barrier peak, clear of the descending curve.
+    ctx.fillStyle = fg; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.fillText(`V(R) = ${res.vR.toFixed(1)} MeV`, X(res.r) + 6, Y(res.vR) - 3);
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     ctx.fillText(`R = ${res.r.toFixed(1)}`, X(res.r), Y(-V0_DEFAULT) + 3);
-    ctx.fillStyle = acc; ctx.fillText(`b = ${res.b.toFixed(0)}`, X(res.b), Y(res.q) + 4);
+    // b under the turning point, clamped inside the plot.
+    ctx.fillStyle = acc;
+    const bTxt = `b = ${res.b.toFixed(0)}`, bHalf = ctx.measureText(bTxt).width / 2 + 2;
+    ctx.fillText(bTxt, Math.min(Math.max(X(res.b), m.l + bHalf), w - m.r - bHalf), Y(res.q) + 5);
     ctx.fillText(`tunnel, G = ${res.g.toFixed(1)}`, X((res.r + res.b) / 2), Y(res.q) - 16 > Y(Vc((res.r + res.b) / 2)) ? Y(res.q) - 16 : Y(res.q) + 18);
-    ctx.fillStyle = muted; ctx.fillText(`well −${V0_DEFAULT} MeV`, X(res.r / 2), Y(-V0_DEFAULT) - 16);
+    // Well depth to the right of the wall, away from the V axis.
+    ctx.fillStyle = muted; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.fillText(`well −${V0_DEFAULT} MeV`, X(res.r) + 8, Y(-V0_DEFAULT) - 3);
   }
 
   function drawGN() {
@@ -191,7 +198,7 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
     const X = (x: number) => m.l + ((x - x0) / (x1 - x0)) * (w - m.l - m.r);
     const Y = (y: number) => m.t + (1 - (y - y0) / (y1 - y0)) * (h - m.t - m.b);
     const muted = css('--muted'), grid = css('--grid'), acc = css('--accent'), fg = css('--fg');
-    ctx.font = '11px system-ui, sans-serif';
+    ctx.font = cfont(11, 'system-ui, sans-serif');
     ctx.strokeStyle = grid; ctx.fillStyle = muted; ctx.lineWidth = 1;
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     const ys0 = niceStep((y1 - y0) / 7);
@@ -289,6 +296,7 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
   const ro = new ResizeObserver(() => { drawBarrier(); drawGN(); });
   const onTheme = () => { drawBarrier(); drawGN(); };
   addEventListener(THEME_EVENT, onTheme);
+  addEventListener(TEACHER_EVENT, onTheme);
   ro.observe(host);
   out.textContent = r0.toFixed(2);
   stats();
@@ -296,6 +304,7 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
   return () => {
     ro.disconnect();
     removeEventListener(THEME_EVENT, onTheme);
+    removeEventListener(TEACHER_EVENT, onTheme);
     slider.removeEventListener('input', onSlide);
     barrierCv.removeEventListener('pointermove', onBarrierMove);
     gnCv.removeEventListener('pointermove', onGnMove);

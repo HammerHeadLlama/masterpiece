@@ -1,6 +1,6 @@
 import './bateman.css';
 import type { MountStation } from '../types';
-import { THEME_EVENT } from '../../ui/teacher';
+import { cfont, TEACHER_EVENT, THEME_EVENT } from '../../ui/teacher';
 import { label, type Nuclide } from '../../physics/nuclides';
 import { batemanFractions, chainMembers, chainModel, expectedDecays, relActivity, type ChainModel } from './bateman';
 import { atomsAt, decaysIn, rollDice, type DiceRun } from './dice';
@@ -102,6 +102,24 @@ export const mount: MountStation = (host, nu) => {
   }
 
   const colour = (n: number, M: number) => `hsl(${Math.round((n * 330) / Math.max(1, M - 1))} 70% var(--bt-l))`;
+  // Hue alone cannot separate 14 series (or any 8+ for red-green colour blindness), so every member
+  // also gets its own marker shape and line dash; the legend and table keys draw the same pair.
+  const SHAPES = ['circle', 'square', 'triangle', 'diamond'] as const;
+  const DASHES = [[], [7, 3], [2, 3]];
+  const shapeOf = (n: number) => SHAPES[n % SHAPES.length];
+  const dashOf = (n: number) => DASHES[n % DASHES.length];
+  const markerPath = (shape: (typeof SHAPES)[number], x: number, y: number, r: number): string => {
+    switch (shape) {
+      case 'square': return `M${x - r} ${y - r}h${2 * r}v${2 * r}h${-2 * r}Z`;
+      case 'triangle': return `M${x} ${y - r * 1.2}L${x + r * 1.1} ${y + r * 0.8}L${x - r * 1.1} ${y + r * 0.8}Z`;
+      case 'diamond': return `M${x} ${y - r * 1.3}L${x + r * 1.3} ${y}L${x} ${y + r * 1.3}L${x - r * 1.3} ${y}Z`;
+      default: return `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+    }
+  };
+  const key = (n: number, M: number) =>
+    `<svg class="bt-key" width="24" height="10" viewBox="0 0 24 10" aria-hidden="true" style="color:${colour(n, M)}">`
+    + `<line x1="1" y1="5" x2="23" y2="5" stroke="currentColor" stroke-width="1.6" stroke-dasharray="${dashOf(n).join(' ')}"/>`
+    + `<path d="${markerPath(shapeOf(n), 12, 5, 3)}" fill="currentColor"/></svg>`;
   const tAt = (pos: number) => 10 ** (lo + (hi - lo) * pos);
 
   function draw(): void {
@@ -121,7 +139,7 @@ export const mount: MountStation = (host, nu) => {
     const X = (t: number) => L + ((Math.log10(t) - lo) / (hi - lo)) * (W - L - R);
     const Y = (v: number) => T + ((yhi - Math.log10(Math.max(v, 1e-30))) / (yhi - ylo)) * (H - T - B);
     const fg = css.getPropertyValue('--fg').trim() || '#222', muted = css.getPropertyValue('--muted').trim() || '#777', grid = css.getPropertyValue('--grid').trim() || '#ddd';
-    g.font = '11px system-ui, sans-serif';
+    g.font = cfont(11, 'system-ui, sans-serif');
     g.strokeStyle = grid; g.fillStyle = muted; g.lineWidth = 1;
     for (let e = Math.ceil(ylo); e <= yhi; e++) {
       g.beginPath(); g.moveTo(L, Y(10 ** e)); g.lineTo(W - R, Y(10 ** e)); g.stroke();
@@ -141,7 +159,7 @@ export const mount: MountStation = (host, nu) => {
     for (let n = 0; n < M; n++) {
       if (st.view === 'activity' && n === M - 1) continue;
       g.strokeStyle = g.fillStyle = colour(n, M).replace('var(--bt-l)', css.getPropertyValue('--bt-l').trim() || '45%');
-      g.lineWidth = 1.6; g.beginPath();
+      g.lineWidth = 1.6; g.setLineDash(dashOf(n)); g.beginPath();
       let pen = false;
       curves.t.forEach((t, i) => {
         const v = curves.y[i][n];
@@ -149,11 +167,11 @@ export const mount: MountStation = (host, nu) => {
         if (pen) g.lineTo(X(t), Y(v)); else { g.moveTo(X(t), Y(v)); pen = true; }
       });
       g.stroke();
-      g.lineWidth = 1;
+      g.lineWidth = 1; g.setLineDash([]);
       for (const d of dots[n]) {
         const x = X(d.t);
         g.beginPath(); g.moveTo(x, Y(d.v + d.e)); g.lineTo(x, Y(Math.max(d.v - d.e, 1e-30))); g.stroke();
-        g.beginPath(); g.arc(x, Y(d.v), 2.4, 0, 2 * Math.PI); g.fill();
+        g.fill(new Path2D(markerPath(shapeOf(n), x, Y(d.v), 2.6)));
       }
     }
     g.restore();
@@ -176,7 +194,7 @@ export const mount: MountStation = (host, nu) => {
       const end = n === M - 1;
       const rB = end ? '—' : fmtNum(a[n] / a[0]);
       const rM = end ? '—' : c[0] > 0 ? `${fmtNum(c[n] / c[0])} (${c[n]}/${c[0]})` : `— (${c[n]}/0)`;
-      return `<tr><th scope="row"><i style="background:${colour(n, M)}"></i>${label(m)}</th><td>${end ? (m.cat === 'stable' ? 'stable' : 'end of model') : m.hlText || fmtTime(Math.LN2 / lam[n])}</td><td>${fmtNum(st.n0 * f[n])}</td><td>${nAt[n]}</td><td>${rB}</td><td>${rM}</td></tr>`;
+      return `<tr><th scope="row">${key(n, M)}${label(m)}</th><td>${end ? (m.cat === 'stable' ? 'stable' : 'end of model') : m.hlText || fmtTime(Math.LN2 / lam[n])}</td><td>${fmtNum(st.n0 * f[n])}</td><td>${nAt[n]}</td><td>${rB}</td><td>${rM}</td></tr>`;
     }).join('');
     let worst = 0;
     for (let n = 1; n < M - 1; n++) worst = Math.max(worst, Math.abs(a[n] / a[0] - 1));
@@ -193,7 +211,7 @@ export const mount: MountStation = (host, nu) => {
     $<HTMLElement>('.bt-caption').textContent = caption;
     canvas.setAttribute('aria-label', `${st.view === 'activity' ? 'Activity' : 'Atoms'} of each member of the ${label(members[0])} chain against log time. ${caption}`);
     const legend = $<HTMLElement>('.bt-legend');
-    legend.innerHTML = members.map((m, n) => (st.view === 'activity' && n === M - 1 ? '' : `<span><i style="background:${colour(n, M)}"></i>${label(m)}</span>`)).join('');
+    legend.innerHTML = members.map((m, n) => (st.view === 'activity' && n === M - 1 ? '' : `<span>${key(n, M)}${label(m)}</span>`)).join('');
   }
 
   const onChange = (e: Event) => {
@@ -212,11 +230,13 @@ export const mount: MountStation = (host, nu) => {
   ro.observe(canvas);
   const onScheme = () => draw();
   addEventListener(THEME_EVENT, onScheme);
+  addEventListener(TEACHER_EVENT, onScheme);
   rebuild(true);
 
   return () => {
     ro.disconnect();
     removeEventListener(THEME_EVENT, onScheme);
+    removeEventListener(TEACHER_EVENT, onScheme);
     host.removeEventListener('change', onChange);
   };
 };

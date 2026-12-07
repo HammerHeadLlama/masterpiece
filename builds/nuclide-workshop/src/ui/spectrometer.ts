@@ -361,11 +361,12 @@ function draw() {
   g.textBaseline = 'top';
   g.textAlign = 'left';
   const placed: { x0: number; x1: number; row: number }[] = [];
+  const GAP = 10; // px between labels on one row, about one character
   for (const m of [...st.markers].sort((a, b) => a.E - b.E)) {
     const tw = g.measureText(m.label).width;
     const X = Math.min(x(m.E) + 3, PAD.l + pw - tw);
     let row = 0;
-    while (placed.some((p) => p.row === row && X < p.x1 + 4 && X + tw > p.x0 - 4)) row++;
+    while (placed.some((p) => p.row === row && X < p.x1 + GAP && X + tw > p.x0 - GAP)) row++;
     placed.push({ x0: X, x1: X + tw, row });
     g.fillStyle = colour[m.kind];
     g.fillText(m.label, X, PAD.t + 2 + row * rowH);
