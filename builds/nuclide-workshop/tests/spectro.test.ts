@@ -102,3 +102,33 @@ describe('gate 12: emission frequencies', () => {
     }
   });
 });
+
+describe('gate 13: net peak area recovers the full-energy count', () => {
+  it('Co-60 on NaI at 2 cm and Cs-137 on HPGe: sideband net area = true photopeak events', async () => {
+    const { Hist } = await import('../src/physics/detector');
+    const { netArea } = await import('../src/physics/peakarea');
+    const cases: { key: '60co' | '137cs'; det: 'nai' | 'hpge'; lines: number[] }[] = [
+      { key: '60co', det: 'nai', lines: [1173.228, 1332.492] },
+      { key: '137cs', det: 'hpge', lines: [661.657] },
+    ];
+    for (const c of cases) {
+      const rng = new Rng(1313), sim = simulator(DETECTORS[c.det]), em = emitter(c.key);
+      const h = new Hist(4096, 3000);
+      const truth = c.lines.map(() => 0);
+      const N = 150000;
+      for (let i = 0; i < N; i++) {
+        const dep = sim.event(em.decay(rng, true), rng, { d: 2, correlated: true });
+        if (dep <= 0) continue;
+        c.lines.forEach((E, j) => { if (Math.abs(dep - E) < 0.01) truth[j]++; });
+        h.fill(sim.smear(dep, rng));
+      }
+      c.lines.forEach((E, j) => {
+        const a = netArea(h.counts, 3000 / 4096, E, DETECTORS[c.det].fwhm, c.lines)!;
+        expect(a).not.toBeNull();
+        const z = (a.net - truth[j]) / a.sig;
+        console.log(`[gate13] ${c.key}/${c.det} ${E} keV: net ${a.net.toFixed(0)} ± ${a.sig.toFixed(0)} vs true ${truth[j]} (z = ${z.toFixed(2)}, Gaussian share window ${a.fWin.toFixed(3)} / sidebands ${a.fSide.toFixed(3)})`);
+        expect(Math.abs(z)).toBeLessThan(4);
+      });
+    }
+  });
+});
