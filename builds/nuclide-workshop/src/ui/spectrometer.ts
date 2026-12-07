@@ -356,7 +356,7 @@ function draw() {
   g.lineWidth = 1;
 
   // marker labels, staggered so neighbours do not collide
-  g.font = cfont(10.5, 'ui-monospace, Menlo, Consolas, monospace');
+  g.font = cfont(11, 'ui-monospace, Menlo, Consolas, monospace');
   const rowH = isTeacher() ? 17 : 13;
   g.textBaseline = 'top';
   g.textAlign = 'left';

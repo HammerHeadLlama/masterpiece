@@ -177,7 +177,7 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
     };
     const X = (th: number) => L + (pw * th) / Math.PI;
     // axes + grid
-    g.strokeStyle = grid; g.fillStyle = muted; g.font = '10px ' + css('--font-num'); g.lineWidth = 1;
+    g.strokeStyle = grid; g.fillStyle = muted; g.font = '11px ' + css('--font-num'); g.lineWidth = 1;
     for (let d = 0; d <= 180; d += 30) {
       g.beginPath(); g.moveTo(X(d * DEG), T); g.lineTo(X(d * DEG), T + ph); g.stroke();
       g.fillText(`${d}°`, X(d * DEG) - 8, h - 12);
@@ -271,7 +271,7 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
     const L = 40, Rm = 10, T = 10, B = 28, pw = w - L - Rm, ph = h - T - B;
     const fg = css('--fg'), muted = css('--muted'), acc = css('--accent'), blue = css('--blue'), grid = css('--grid');
     const xmax = 3 * dv.R, X = (r: number) => L + (pw * r) / xmax, Y = (v: number) => T + ph * (1 - v / 1.4);
-    g.strokeStyle = grid; g.fillStyle = muted; g.font = '10px ' + css('--font-num'); g.lineWidth = 1;
+    g.strokeStyle = grid; g.fillStyle = muted; g.font = '11px ' + css('--font-num'); g.lineWidth = 1;
     for (let v = 0; v <= 1.4001; v += 0.2) {
       g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(L + pw, Y(v)); g.stroke();
       g.fillText(v.toFixed(1), 6, Y(v) + 3);
