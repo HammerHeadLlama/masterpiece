@@ -12,6 +12,6 @@
 .st-gamow .g-r0 input { flex: 1; min-width: 6rem; accent-color: var(--accent); }
 .st-gamow .g-r0 output { font-family: var(--font-num); min-width: 2.5em; }
 .st-gamow .g-stats { font-size: .8rem; color: var(--muted); margin: .4rem 0 0; line-height: 1.4; }
-.st-gamow h3 { margin: 1.25rem 0 .5rem; font-size: 1rem; }
+.st-gamow h3 { margin: 1.25rem 0 .5rem; font-size: 1rem; text-transform: none; letter-spacing: normal; }
 .st-gamow .g-note { font-size: .8rem; color: var(--muted); line-height: 1.45; }
 body.teacher .st-gamow .g-cap, body.teacher .st-gamow .g-read { font-size: 1.05rem; }
