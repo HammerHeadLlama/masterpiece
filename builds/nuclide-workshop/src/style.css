@@ -157,3 +157,15 @@ footer { padding: 4px 24px 24px; color: var(--muted); font-size: 12px; max-width
 .sp-sum { font-size: 12px; line-height: 1.5; margin: 8px 0 0; color: var(--fg); border-left: 3px solid var(--sum); padding-left: 8px; }
 .sp-legend { font-size: 11.5px; color: var(--muted); margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
 .sp-src { font-size: 11.5px; color: var(--muted); margin: 6px 0 0; line-height: 1.5; }
+
+/* ---- teacher mode: projector-sized type ---------------------------------------- */
+body:not(.teacher) .teacher-only { display: none; }
+.spectro .caption { margin: 0 0 12px; }
+body.teacher { font-size: 17px; }
+body.teacher h1 { font-size: 28px; }
+body.teacher h2 { font-size: 21px; }
+body.teacher h3 { font-size: 14px; }
+body.teacher .btn, body.teacher select, body.teacher input, body.teacher .toolbar label, body.teacher .presets button { font-size: 16px; }
+body.teacher .caption { font-size: 19px; line-height: 1.5; padding: 14px 18px; }
+body.teacher .tip, body.teacher .sp-table, body.teacher .sp-stats, body.teacher .note, body.teacher .sp-src, body.teacher .sp-sum { font-size: 16px; }
+body.teacher .hint { font-size: 14px; }

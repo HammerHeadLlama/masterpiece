@@ -5,6 +5,7 @@ import {
   type AxisKey, type ColourMode, type Preset,
 } from './ui/axes';
 import { Chart2D } from './ui/chart2d';
+import { TEACHER_EVENT } from './ui/teacher';
 import { renderCard } from './ui/card';
 import { ELEMENTS, isotopes } from './ui/periodic';
 import type { View3D } from './ui/view3d-types';
@@ -148,6 +149,7 @@ $('v3d').addEventListener('click', () => setDim(3));
 $('teacher').addEventListener('change', (e) => {
   document.body.classList.toggle('teacher', (e.target as HTMLInputElement).checked);
   syncControls();
+  dispatchEvent(new Event(TEACHER_EVENT));
 });
 
 async function ensure3D(): Promise<View3D> {

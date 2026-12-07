@@ -86,6 +86,7 @@ Bracketed values were measured on the NumPy prototype (`proto.py` and `hub.py`, 
 10. **Angular correlation sampler:** fit a₂ and a₄ from 1e6 sampled cosθ₁₂ values by least squares on 40 bins. Each must be within 4σ of 1/8 and 1/24 [0.1209 ± 0.0095, 0.0477 ± 0.0109].
 11. **Build:** `tsc --noEmit` and `vite build` must be clean. The bundle must load in a browser with no console errors (checked by hand and dated in the README).
 12. **Emission yields:** over 1e6 simulated decays, the per-decay photon counts of Co-60 1173.228 and 1332.492 keV, Cs-137 661.657 keV, Na-22 1274.537 keV and the Na-22 annihilation pair (2 × Σβ+) must each match the tabulated intensity within 4σ (binomial; pair-counted for 511 keV).
+13. **Net peak area** (added in M4): the sideband net area of a photopeak must equal the true number of full-energy events within 4σ (Co-60 on NaI at 2 cm for both lines; Cs-137 on HPGe), using N = 150000 decays and seed 1313.
 
 ## UI and controls
 - Left: the chart, either 2D canvas or 3D WebGL, toggled by a button that tweens between them.

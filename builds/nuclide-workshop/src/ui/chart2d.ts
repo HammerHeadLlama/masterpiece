@@ -1,3 +1,4 @@
+import { cfont, TEACHER_EVENT } from './teacher';
 import { NUCLIDES } from '../physics/nuclides';
 import type { ChainStep } from '../physics/chains';
 import { AXES, axisTitle, range, ticks, type AxisKey } from './axes';
@@ -31,6 +32,7 @@ export class Chart2D {
   constructor(private canvas: HTMLCanvasElement, private ev: Chart2DEvents) {
     this.ctx = canvas.getContext('2d')!;
     new ResizeObserver(() => this.resize()).observe(canvas);
+    addEventListener(TEACHER_EVENT, () => this.draw());
     canvas.addEventListener('wheel', (e) => this.onWheel(e), { passive: false });
     canvas.addEventListener('pointerdown', (e) => {
       canvas.setPointerCapture(e.pointerId);
@@ -130,7 +132,7 @@ export class Chart2D {
     const ax = AXES[this.x], ay = AXES[this.y];
 
     // grid + ticks
-    ctx.font = '11px ui-monospace, Menlo, monospace';
+    ctx.font = cfont(11, 'ui-monospace, Menlo, monospace');
     ctx.lineWidth = 1;
     ctx.strokeStyle = grid; ctx.fillStyle = muted;
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
@@ -147,7 +149,7 @@ export class Chart2D {
     }
     ctx.fillStyle = fg;
     ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-    ctx.font = '12px system-ui, sans-serif';
+    ctx.font = cfont(12, 'system-ui, sans-serif');
     ctx.fillText(axisTitle(ax), M.l + pw / 2, this.h - 4);
     ctx.save(); ctx.translate(14, M.t + ph / 2); ctx.rotate(-Math.PI / 2);
     ctx.textBaseline = 'middle'; ctx.fillText(axisTitle(ay), 0, 0); ctx.restore();

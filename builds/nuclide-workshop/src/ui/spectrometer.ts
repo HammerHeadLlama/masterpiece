@@ -6,6 +6,7 @@ import { netArea, WIN, type Area } from '../physics/peakarea';
 import { Rng } from '../physics/rng';
 import { emitter, type Emitter, type SourceKey } from '../physics/source';
 import { SPECTRO_SOURCES } from './spectro-sources';
+import { cfont, isTeacher, TEACHER_EVENT } from './teacher';
 
 const NB = 4096;
 const E_MAX = 3000; // keV
@@ -115,6 +116,25 @@ function setupSource() {
   }
   st.markers = markers;
   st.peaks = peaks;
+  $('sp-caption').textContent = caption(em, lines);
+}
+
+/** Teacher-mode caption: the IB idea this source shows, with energies taken from the decay data. */
+function caption(em: Emitter, lines: Line[]): string {
+  const s = em.scheme, d = daughterName(em);
+  // individual tabulated γ lines (not the detector-merged peaks), so the energies match the level scheme
+  const g = em.lines.filter((l) => l.tag.startsWith('γ') && l.perDecay >= 0.05 && l.E < E_MAX).sort((a, b) => a.E - b.E);
+  const list = g.map((l) => round(l.E, 0)).join(', ');
+  const out: string[] = [];
+  const bm = s.betaMinus.reduce((t, b) => t + b.I, 0), bp = s.betaPlus.reduce((t, b) => t + b.I, 0);
+  const how = bm >= 50 ? 'β− decay' : bp >= 50 ? 'β+ decay' : 'Electron capture';
+  if (g.length) out.push(`${how} leaves ${d} in an excited state; it drops to its ground state by emitting γ photons of fixed energy (${list} keV). Sharp lines mean discrete nuclear energy levels.`);
+  if (bp > 0) out.push(`Each positron annihilates with an electron, giving two ${round(510.99895, 0)} keV photons back to back.`);
+  const x = lines.find((l) => !l.gamma); // X-rays as the detector sees them (Kα/Kβ blend)
+  if (x && bp < 50) out.push(`Capturing an inner electron leaves a hole in the K shell; refilling it gives X-rays near ${round(x.E, 0)} keV.`);
+  if (g.length) out.push(`Left of each photopeak is the Compton continuum: the photon scattered and escaped, leaving at most the Compton edge (${round(comptonEdge(g[g.length - 1].E), 0)} keV for ${list.split(', ').pop()} keV).`);
+  if (st.sumPair) out.push(`Move the source close and both photons of one decay land together: the sum peak at ${round(st.sumPair[0] + st.sumPair[1], 0)} keV.`);
+  return out.join(' ');
 }
 
 function reset() {
@@ -243,7 +263,7 @@ function draw() {
   const x = (E: number) => PAD.l + (E / E_MAX) * pw;
 
   // grid + axes
-  g.font = '11px ui-monospace, Menlo, Consolas, monospace';
+  g.font = cfont(11, 'ui-monospace, Menlo, Consolas, monospace');
   g.lineWidth = 1;
   g.strokeStyle = grid;
   g.fillStyle = muted;
@@ -312,7 +332,8 @@ function draw() {
   g.lineWidth = 1;
 
   // marker labels, staggered so neighbours do not collide
-  g.font = '10.5px ui-monospace, Menlo, Consolas, monospace';
+  g.font = cfont(10.5, 'ui-monospace, Menlo, Consolas, monospace');
+  const rowH = isTeacher() ? 17 : 13;
   g.textBaseline = 'top';
   g.textAlign = 'left';
   const placed: { x0: number; x1: number; row: number }[] = [];
@@ -323,7 +344,7 @@ function draw() {
     while (placed.some((p) => p.row === row && X < p.x1 + 4 && X + tw > p.x0 - 4)) row++;
     placed.push({ x0: X, x1: X + tw, row });
     g.fillStyle = colour[m.kind];
-    g.fillText(m.label, X, PAD.t + 2 + row * 13);
+    g.fillText(m.label, X, PAD.t + 2 + row * rowH);
   }
 
   // hover cursor
@@ -337,7 +358,7 @@ function draw() {
     g.fillStyle = muted;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.font = '13px system-ui, sans-serif';
+    g.font = cfont(13, 'system-ui, sans-serif');
     g.fillText(st.running ? 'Collecting…' : 'Paused. Press Run to collect a spectrum.', PAD.l + pw / 2, PAD.t + ph / 2);
   }
 }
@@ -418,6 +439,7 @@ function wire() {
   cv.addEventListener('pointermove', hover);
   cv.addEventListener('pointerleave', () => { st.hoverX = null; $('sp-tip').hidden = true; draw(); });
   new ResizeObserver(() => draw()).observe(cv);
+  addEventListener(TEACHER_EVENT, () => draw());
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !$('spectro').hidden && !(e.target instanceof HTMLInputElement)) close();
   });
