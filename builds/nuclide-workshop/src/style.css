@@ -11,6 +11,7 @@
   --font-num: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --on-accent: #ffffff;
   --shadow: 0 4px 20px rgb(0 0 0 / 0.08);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --focus: var(--accent);
   /* type scale: one step per role, 11px floor. Teacher mode re-points these on body.teacher. */
   --fs-xs: 11px; --fs-sm: 12px; --fs-ui: 13px; --fs-base: 14px; --fs-md: 16px; --fs-lg: 18px; --fs-xl: 24px;
@@ -50,13 +51,14 @@ h3 { margin: var(--sp-5) 0 var(--sp-2); font-size: var(--fs-md); font-weight: 60
 
 .btn {
   font: inherit; font-size: var(--fs-ui); padding: 6px var(--sp-3); border-radius: var(--r-md); border: 1px solid var(--border);
-  background: var(--panel); color: var(--fg); cursor: pointer; transition: background 0.12s, border-color 0.12s, transform 0.08s;
+  background: var(--panel); color: var(--fg); cursor: pointer;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 140ms var(--ease-out);
 }
-.btn:hover { border-color: var(--muted); }
-.btn:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .btn:hover { border-color: var(--muted); } }
+.btn:active:not(:disabled) { transform: scale(0.97); }
 .btn:disabled { opacity: 0.45; cursor: default; }
 .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
-.btn.primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--fg)); }
+@media (hover: hover) and (pointer: fine) { .btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, var(--fg)); } }
 .btn.ghost { background: transparent; }
 .toggle { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; user-select: none; white-space: nowrap; }
 input[type='checkbox'], input[type='range'] { accent-color: var(--accent); }
@@ -67,10 +69,12 @@ input[type='checkbox'], input[type='range'] { accent-color: var(--accent); }
 .preset-list { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
 .presets button {
   font: inherit; font-size: var(--fs-ui); padding: 7px var(--sp-3); border-radius: var(--r-pill); border: 1px solid var(--border);
-  background: var(--panel); color: var(--fg); cursor: pointer; transition: border-color 0.12s, background 0.12s;
+  background: var(--panel); color: var(--fg); cursor: pointer;
+  transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out), transform 140ms var(--ease-out);
 }
+.presets button:active { transform: scale(0.97); }
 .presets button small { color: var(--muted); margin-left: 6px; font-family: var(--font-num); font-size: var(--fs-xs); }
-.presets button:hover { border-color: var(--muted); }
+@media (hover: hover) and (pointer: fine) { .presets button:hover { border-color: var(--muted); } }
 .presets button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--panel)); box-shadow: inset 0 0 0 1px var(--accent); }
 
 .toolbar { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-4); align-items: center; margin: 0 var(--sp-5); padding: var(--sp-3) 0 var(--sp-4); border-top: 1px solid var(--border); color: var(--muted); font-size: var(--fs-ui); }
@@ -191,7 +195,16 @@ footer p { max-width: 90ch; }
   .hint { position: static; grid-row: 3; padding: var(--sp-1) var(--sp-3) var(--sp-2); }
   .search input { width: 130px; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* panels open with a short fade and lift; reduced motion keeps the fade, drops the lift */
+.spectro { transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }
+@starting-style { .spectro { opacity: 0; transform: translateY(6px); } }
+/* theme switch recolours instantly: main.ts sets this class for one frame */
+html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-property: opacity, color, background-color, border-color !important; }
+  .btn:active, .presets button:active { transform: none; }
+  @starting-style { .spectro { transform: none; } }
+}
 .levels .gt.l { text-anchor: start; }
 .labels3d span.ax { font-weight: 500; font-size: var(--fs-sm); color: var(--muted); background: none; }
 .sp-sum { font-size: var(--fs-sm); line-height: 1.5; margin: var(--sp-2) 0 0; color: var(--fg); padding: var(--sp-2) var(--sp-3); background: color-mix(in srgb, var(--sum) 8%, var(--panel)); border: 1px solid color-mix(in srgb, var(--sum) 32%, var(--border)); border-radius: var(--r-md); }

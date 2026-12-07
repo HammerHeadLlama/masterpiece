@@ -36,8 +36,11 @@ function isDark(): boolean {
   return matchMedia('(prefers-color-scheme: dark)').matches;
 }
 $('theme').addEventListener('click', () => {
-  document.documentElement.dataset.theme = isDark() ? 'light' : 'dark';
+  const root = document.documentElement;
+  root.classList.add('theme-switching');
+  root.dataset.theme = isDark() ? 'light' : 'dark';
   refreshColours();
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')));
 });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refreshColours);
 

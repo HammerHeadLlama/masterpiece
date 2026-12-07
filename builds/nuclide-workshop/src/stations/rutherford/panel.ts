@@ -88,7 +88,8 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
   let elastic = new Float64Array(NB), touchedB = new Float64Array(NB);
   let N = 0, nTouched = 0;
   let tracks: Track[] = [];
-  let running = true;
+  // reduced motion: start paused, the student presses Fire to begin the stream
+  let running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let dirty = true;
   let scan: { energies: number[]; pts: ScanPoint[]; rng: Rng; r0: number } | null = null;
   let scanResult: { R: number; r0: number; pts: ScanPoint[]; Rin: number } | null = null;
@@ -356,6 +357,7 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
     }
     raf = requestAnimationFrame(frame);
   };
+  runBtn.textContent = running ? 'Pause' : 'Fire';
   reset();
   raf = requestAnimationFrame(frame);
 

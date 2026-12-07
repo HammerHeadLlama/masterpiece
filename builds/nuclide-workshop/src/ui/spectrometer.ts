@@ -484,7 +484,8 @@ export function openSpectrometer(key: string): void {
   setupSource();
   const sec = $('spectro');
   sec.hidden = false;
-  st.running = true;
+  // reduced motion: open paused (the plot says to press Run) rather than animating straight away
+  st.running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   st.rateShown = 0;
   syncOutputs();
   reset();
