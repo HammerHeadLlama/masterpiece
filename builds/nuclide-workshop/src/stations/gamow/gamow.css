@@ -1,0 +1,17 @@
+.st-gamow .g-cap { margin: 0 0 .75rem; color: var(--fg); line-height: 1.45; }
+.st-gamow .g-top { display: grid; grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr); gap: 1rem; align-items: start; }
+@media (max-width: 760px) { .st-gamow .g-top { grid-template-columns: 1fr; } }
+.st-gamow .g-fig { margin: 0; }
+.st-gamow canvas { display: block; width: 100%; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; touch-action: none; }
+.st-gamow figcaption { min-height: 1.3em; font: .8rem var(--font-num); color: var(--muted); margin-top: .25rem; }
+.st-gamow .g-read { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.st-gamow .g-read th { text-align: left; font-weight: normal; color: var(--muted); padding: .15rem .5rem .15rem 0; }
+.st-gamow .g-read td { text-align: right; font-family: var(--font-num); padding: .15rem 0; }
+.st-gamow .g-read tr + tr { border-top: 1px solid var(--grid); }
+.st-gamow .g-r0 { display: flex; align-items: center; gap: .4rem; margin-top: .75rem; font-size: .85rem; flex-wrap: wrap; }
+.st-gamow .g-r0 input { flex: 1; min-width: 6rem; accent-color: var(--accent); }
+.st-gamow .g-r0 output { font-family: var(--font-num); min-width: 2.5em; }
+.st-gamow .g-stats { font-size: .8rem; color: var(--muted); margin: .4rem 0 0; line-height: 1.4; }
+.st-gamow h3 { margin: 1.25rem 0 .5rem; font-size: 1rem; }
+.st-gamow .g-note { font-size: .8rem; color: var(--muted); line-height: 1.45; }
+body.teacher .st-gamow .g-cap, body.teacher .st-gamow .g-read { font-size: 1.05rem; }
