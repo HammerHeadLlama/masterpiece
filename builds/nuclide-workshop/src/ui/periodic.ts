@@ -40,10 +40,11 @@ export function renderPeriodic(host: HTMLElement, z: number, onPick: (z: number)
     cell.type = 'button';
     cell.textContent = ELEMENTS[e];
     cell.title = `${e} ${NAMES[e]}`;
+    cell.setAttribute('aria-label', `${NAMES[e]}, Z = ${e}`);
     cell.style.gridRow = String(r >= 9 ? r + 1 : r);
     cell.style.gridColumn = String(c);
     if (!byZ.has(e)) cell.disabled = true;
-    if (e === z) cell.classList.add('on');
+    if (e === z) { cell.classList.add('on'); cell.setAttribute('aria-current', 'true'); }
     cell.addEventListener('click', () => onPick(e));
     host.appendChild(cell);
   }
@@ -58,7 +59,8 @@ export function renderStrip(host: HTMLElement, sel: Nuclide, onPick: (nu: Nuclid
     b.textContent = String(nu.a);
     b.title = `${label(nu)}  ${nu.hlText || '?'}`;
     b.style.setProperty('--c', nu.cat === 'stable' ? 'var(--fg)' : CAT_COLOURS[nu.cat]);
-    if (nu === sel) b.classList.add('on');
+    b.setAttribute('aria-label', b.title);
+    if (nu === sel) { b.classList.add('on'); b.setAttribute('aria-current', 'true'); }
     if (nu.cat === 'stable') b.classList.add('stable');
     b.addEventListener('click', () => onPick(nu));
     host.appendChild(b);

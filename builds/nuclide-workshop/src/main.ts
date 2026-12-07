@@ -128,8 +128,10 @@ function syncControls() {
   $<HTMLSelectElement>('colour').value = state.colour;
   $('v2d').classList.toggle('on', state.dim === 2);
   $('v3d').classList.toggle('on', state.dim === 3);
+  $('v2d').setAttribute('aria-pressed', String(state.dim === 2));
+  $('v3d').setAttribute('aria-pressed', String(state.dim === 3));
   document.body.classList.toggle('is3d', state.dim === 3);
-  for (const b of $('presets').querySelectorAll<HTMLButtonElement>('button')) b.classList.toggle('on', b.dataset.key === state.preset);
+  for (const b of $('presets').querySelectorAll<HTMLButtonElement>('button')) { b.classList.toggle('on', b.dataset.key === state.preset); b.setAttribute('aria-pressed', String(b.dataset.key === state.preset)); }
   const p = PRESETS.find((q) => q.key === state.preset);
   const cap = $('caption');
   cap.hidden = !p || !document.body.classList.contains('teacher');
@@ -174,7 +176,16 @@ async function setDim(d: 2 | 3) {
   syncControls();
   const c2 = $('c2d');
   if (d === 3) {
-    const v = await ensure3D();
+    let v: View3D;
+    try { v = await ensure3D(); } catch (err) {
+      view3dLoading = null;
+      state.dim = 2;
+      syncControls();
+      const cap = $('caption');
+      cap.hidden = false;
+      cap.textContent = `3D view could not start (${err instanceof Error ? err.message : 'WebGL unavailable'}); showing 2D.`;
+      return;
+    }
     if (state.dim !== 3) return;
     c2.hidden = true;
     $('c3d-host').hidden = false;

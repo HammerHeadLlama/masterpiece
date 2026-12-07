@@ -1,8 +1,9 @@
 // Gamma spectrometer station: live Monte Carlo pulse-height spectrum.
 // Every marker and every number in the readout is computed here from the physics modules.
 import { DETECTORS, Hist, simulator, type Simulator } from '../physics/detector';
-import { backscatterPeak, comptonEdge } from '../physics/kn';
-import { netArea, WIN, type Area } from '../physics/peakarea';
+import { backscatterPeak, comptonEdge, MEC2 } from '../physics/kn';
+import { A2_420, A4_420 } from '../physics/correlation';
+import { erf, netArea, WIN, type Area } from '../physics/peakarea';
 import { Rng } from '../physics/rng';
 import { emitter, type Emitter, type SourceKey } from '../physics/source';
 import { SPECTRO_SOURCES } from './spectro-sources';
@@ -129,7 +130,7 @@ function caption(em: Emitter, lines: Line[]): string {
   const bm = s.betaMinus.reduce((t, b) => t + b.I, 0), bp = s.betaPlus.reduce((t, b) => t + b.I, 0);
   const how = bm >= 50 ? 'β− decay' : bp >= 50 ? 'β+ decay' : 'Electron capture';
   if (g.length) out.push(`${how} leaves ${d} in an excited state; it drops to its ground state by emitting γ photons of fixed energy (${list} keV). Sharp lines mean discrete nuclear energy levels.`);
-  if (bp > 0) out.push(`Each positron annihilates with an electron, giving two ${round(510.99895, 0)} keV photons back to back.`);
+  if (bp > 0) out.push(`Each positron annihilates with an electron, giving two ${round(MEC2, 0)} keV photons back to back.`);
   const x = lines.find((l) => !l.gamma); // X-rays as the detector sees them (Kα/Kβ blend)
   if (x && bp < 50) out.push(`Capturing an inner electron leaves a hole in the K shell; refilling it gives X-rays near ${round(x.E, 0)} keV.`);
   if (g.length) out.push(`Left of each photopeak is the Compton continuum: the photon scattered and escaped, leaving at most the Compton edge (${round(comptonEdge(g[g.length - 1].E), 0)} keV for ${list.split(', ').pop()} keV).`);
@@ -227,8 +228,10 @@ function renderStats() {
     `<table><thead><tr><th>Peak (keV)</th><th class="num">Net area</th><th class="num">per 10⁶ decays</th></tr></thead><tbody>${rows.join('')}</tbody></table>` +
     extra +
     '<p class="sp-legend"><span class="sw" style="--c:var(--accent)"></span>photopeak <span class="sw" style="--c:var(--blue)"></span>Compton edge <span class="sw" style="--c:var(--muted)"></span>backscatter <span class="sw" style="--c:var(--sum)"></span>sum</p>' +
-    `<p class="sp-src">${srcName(em)} → ${daughterName(em)}, t½ ${fmtHl(em.scheme.hlText)}. Net area: counts within ±${WIN} FWHM and in the sidebands beside it, solved for a Gaussian peak of known width on a flat background (the window holds about 84 % of the peak, the sidebands a few % of its tail). A sideband that would touch a neighbouring peak is dropped; “blended” means a neighbour sits inside the window itself.</p>`;
+    `<p class="sp-src">${srcName(em)} → ${daughterName(em)}, t½ ${fmtHl(em.scheme.hlText)}. Net area: counts within ±${WIN} FWHM and in the sidebands beside it, solved for a Gaussian peak of known width on a flat background (the window holds ${round(100 * erf(2 * WIN * Math.sqrt(Math.log(2))), 0)} % of the peak, the sidebands a few % of its tail). A sideband that would touch a neighbouring peak is dropped; “blended” means a neighbour sits inside the window itself.</p>`;
 }
+
+const frac = (x: number) => { const d = Math.round(1 / x); return Math.abs(1 / d - x) < 1e-12 ? `1/${d}` : round(x, 4); };
 
 // ---- drawing --------------------------------------------------------------------
 const PAD = { l: 52, r: 12, t: 26, b: 34 };
@@ -404,9 +407,9 @@ function syncOutputs() {
   const det = DETECTORS[st.det];
   $('sp-note').textContent =
     `${det.name}: cylinder R ${det.cyl.R} cm × H ${det.cyl.H} cm, point source on the axis ${st.d} cm from the face; FWHM ${round(det.fwhm(661.657), 1)} keV at 662 keV. ` +
-    'Simplifications: photoelectric absorption, coherent scattering and pair production all count as full local absorption, so there are no single or double escape peaks and no X-ray escape, and the photopeak above 1022 keV is slightly overstated. ' +
+    `Simplifications: photoelectric absorption, coherent scattering and pair production all count as full local absorption, so there are no single or double escape peaks and no X-ray escape, and the photopeak above ${round(2 * MEC2, 0)} keV is slightly overstated. ` +
     'Nothing surrounds the source, so the backscatter peak is only marked: in a lab it comes from γ rays that bounce off the shield or bench into the crystal. ' +
-    (st.key === '60co' ? `γγ angular correlation W(θ) = 1 + ⅛cos²θ + ¹⁄₂₄cos⁴θ is ${st.corr ? 'on' : 'off'}.` : 'The γγ angular correlation applies to the Co-60 cascade only.');
+    (st.key === '60co' ? `γγ angular correlation W(θ) = 1 + ${frac(A2_420)} cos²θ + ${frac(A4_420)} cos⁴θ is ${st.corr ? 'on' : 'off'}.` : 'The γγ angular correlation applies to the Co-60 cascade only.');
 }
 
 function wire() {

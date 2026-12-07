@@ -1,7 +1,8 @@
-import { NUCLIDES, get, label, massPerNucleon, qAlpha, qBetaMinus, type Nuclide } from '../physics/nuclides';
+import { get, label, massPerNucleon, qAlpha, qBetaMinus, type Nuclide } from '../physics/nuclides';
 import { daughterOf } from '../physics/chains';
 import { measuredB, semfB } from '../physics/semf';
-import { CAT_COLOURS, CAT_LABELS, SEMF } from './axes';
+import { CAT_COLOURS, CAT_LABELS, EXTREMES, SEMF } from './axes';
+export { EXTREMES };
 import { ELEMENTS, NAMES, renderPeriodic, renderStrip, isotopes } from './periodic';
 import { renderLevels, schemeKeyFor } from './levels';
 import { SPECTRO_SOURCES } from './spectro-sources';
@@ -12,18 +13,6 @@ export interface CardActions {
   spectrometer(key: string): void;
 }
 
-// extremes, found from the data
-let iMinMpn = -1, iMaxBA = -1;
-{
-  let lo = Infinity, hi = -Infinity;
-  for (const nu of NUCLIDES) {
-    if (nu.sys) continue;
-    const m = massPerNucleon(nu);
-    if (m !== null && m < lo) { lo = m; iMinMpn = nu.i; }
-    if (nu.ba !== null && nu.ba > hi) { hi = nu.ba; iMaxBA = nu.i; }
-  }
-}
-export const EXTREMES = { minMpn: NUCLIDES[iMinMpn], maxBA: NUCLIDES[iMaxBA] };
 
 const MODE_NAMES: Record<string, string> = {
   A: 'α', 'B-': 'β−', 'B+': 'β+', EC: 'EC', 'EC+B+': 'EC + β+', IT: 'IT', SF: 'SF', P: 'p', N: 'n', '2P': '2p', '2N': '2n',
@@ -106,6 +95,7 @@ export function renderCard(host: HTMLElement, nu: Nuclide, act: CardActions): vo
   }
 
   // periodic table + isotope strip
+  if (nu.z === 0) return; // the free neutron has no place on the periodic table
   host.append(h('h3', '', `${NAMES[nu.z]} in the periodic table`));
   const pt = h('div');
   renderPeriodic(pt, nu.z, (z) => {

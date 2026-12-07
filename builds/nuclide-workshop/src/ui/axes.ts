@@ -1,5 +1,5 @@
-import { NUCLIDES, massPerNucleon, type DecayCat, type Nuclide } from '../physics/nuclides';
-import { fitSemf, residual, type SemfFit } from '../physics/semf';
+import { NUCLIDES, label, massPerNucleon, type DecayCat, type Nuclide } from '../physics/nuclides';
+import { fitSemf, residual, residualPeaks, type SemfFit } from '../physics/semf';
 
 export type AxisKey =
   | 'n' | 'z' | 'a' | 'nmz' | 'noz' | 'ba' | 'me' | 'mpn' | 'loghl' | 'sn' | 'sp' | 'qa' | 'qbm' | 'resid';
@@ -7,6 +7,28 @@ export type AxisKey =
 export interface Axis { key: AxisKey; label: string; unit: string; values: Float64Array; integer: boolean }
 
 export const SEMF: SemfFit = fitSemf();
+
+// half-life span of the radioactive nuclides, found from the data. The colour ramp uses the 1st–99th
+// percentile so a handful of extreme lifetimes do not wash it out; stable nuclides sit one decade above it.
+const LOG_HL: number[] = NUCLIDES.filter((nu) => nu.hl !== null && nu.hl > 0).map((nu) => Math.log10(nu.hl!)).sort((a, b) => a - b);
+const HL_SPAN: [number, number] = [LOG_HL[0], LOG_HL[LOG_HL.length - 1]];
+const pct = (q: number) => LOG_HL[Math.min(LOG_HL.length - 1, Math.floor(q * LOG_HL.length))];
+const HL_LO = Math.floor(pct(0.01));
+const HL_HI = Math.ceil(pct(0.99));
+/** stable nuclides plot one decade above the longest measured half-life */
+export const STABLE_LOGHL = Math.ceil(HL_SPAN[1]) + 1;
+
+// extremes, found from the data
+export const EXTREMES = (() => {
+  let lo = Infinity, hi = -Infinity, iMin = -1, iMax = -1;
+  for (const nu of NUCLIDES) {
+    if (nu.sys) continue;
+    const m = massPerNucleon(nu);
+    if (m !== null && m < lo) { lo = m; iMin = nu.i; }
+    if (nu.ba !== null && nu.ba > hi) { hi = nu.ba; iMax = nu.i; }
+  }
+  return { minMpn: NUCLIDES[iMin], maxBA: NUCLIDES[iMax] };
+})();
 
 const defs: [AxisKey, string, string, (nu: Nuclide) => number | null, boolean][] = [
   ['n', 'Neutron number N', '', (nu) => nu.n, true],
@@ -17,7 +39,7 @@ const defs: [AxisKey, string, string, (nu: Nuclide) => number | null, boolean][]
   ['ba', 'Binding energy per nucleon B/A', 'MeV', (nu) => (nu.ba === null ? null : nu.ba / 1000), false],
   ['me', 'Mass excess Δ', 'MeV', (nu) => (nu.me === null ? null : nu.me / 1000), false],
   ['mpn', 'Mass per nucleon', 'u', (nu) => { const m = massPerNucleon(nu); return m === null ? null : m / 1e6; }, false],
-  ['loghl', 'log₁₀ half-life', 'log s', (nu) => (nu.hl === -1 ? 18 : nu.hl === null || nu.hl <= 0 ? null : Math.log10(nu.hl)), false],
+  ['loghl', 'log₁₀ half-life', 'log s', (nu) => (nu.hl === -1 ? STABLE_LOGHL : nu.hl === null || nu.hl <= 0 ? null : Math.log10(nu.hl)), false],
   ['sn', 'Neutron separation energy Sₙ', 'MeV', (nu) => (nu.sn === null ? null : nu.sn / 1000), false],
   ['sp', 'Proton separation energy Sₚ', 'MeV', (nu) => (nu.sp === null ? null : nu.sp / 1000), false],
   ['qa', 'Qα', 'MeV', (nu) => (nu.qa === null ? null : nu.qa / 1000), false],
@@ -98,7 +120,7 @@ function hexToRgb(h: string): [number, number, number] {
 export function colours(mode: ColourMode, stableColour = '#111111'): Uint8ClampedArray {
   const out = new Uint8ClampedArray(NUCLIDES.length * 3);
   const ax = mode === 'loghl' ? AXES.loghl : AXES.ba;
-  const [lo, hi] = mode === 'loghl' ? [-9, 18] : [0, 9];
+  const [lo, hi] = COLOUR_RANGE[mode === 'loghl' ? 'loghl' : 'ba'];
   NUCLIDES.forEach((nu, i) => {
     let c: [number, number, number];
     if (mode === 'cat') c = hexToRgb(nu.cat === 'stable' ? stableColour : CAT_COLOURS[nu.cat]);
@@ -110,10 +132,13 @@ export function colours(mode: ColourMode, stableColour = '#111111'): Uint8Clampe
   });
   return out;
 }
+const BA_HI = Math.ceil(EXTREMES.maxBA.ba! / 1000);
 export const COLOUR_RANGE: Record<Exclude<ColourMode, 'cat'>, [number, number, string]> = {
-  loghl: [-9, 18, 'log₁₀ t½ (s); stable drawn at 18'],
-  ba: [0, 9, 'B/A (MeV)'],
+  loghl: [HL_LO, HL_HI, `log₁₀ t½ (s); stable and above ${HL_HI} share the top colour`],
+  ba: [0, BA_HI, 'B/A (MeV)'],
 };
+const MAGIC_N = residualPeaks(SEMF, 'n').filter((n) => n >= 20);
+const listAnd = (v: number[]) => (v.length > 1 ? `${v.slice(0, -1).join(', ')} and ${v[v.length - 1]}` : `${v[0]}`);
 
 // ---- presets ------------------------------------------------------------
 export interface Preset { key: string; name: string; fig: string; x: AxisKey; y: AxisKey; h: AxisKey; colour: ColourMode; dim: 2 | 3; caption: string }
@@ -121,11 +146,11 @@ export const PRESETS: Preset[] = [
   { key: 'segre', name: 'Segrè chart', fig: 'Fig 14', x: 'n', y: 'z', h: 'mpn', colour: 'cat', dim: 2,
     caption: 'Every measured nucleus by N and Z, coloured by its main decay mode. The black stable line bends away from N = Z as Coulomb repulsion grows.' },
   { key: 'valley', name: 'Valley of stability', fig: 'Fig 13b', x: 'n', y: 'z', h: 'mpn', colour: 'cat', dim: 3,
-    caption: 'Height is atomic mass per nucleon. Nuclei roll downhill by decaying; the lowest point is the iron lake at Fe-56.' },
+    caption: `Height is atomic mass per nucleon. Nuclei roll downhill by decaying; the lowest point is the lake at ${label(EXTREMES.minMpn)}.` },
   { key: 'bpa', name: 'B/A against A', fig: 'Fig 11', x: 'a', y: 'ba', h: 'mpn', colour: 'cat', dim: 2,
-    caption: 'Binding energy per nucleon peaks near A ≈ 60. Fusion climbs the left slope, fission the right.' },
+    caption: `Binding energy per nucleon peaks at ${label(EXTREMES.maxBA)}. Fusion climbs the left slope, fission the right.` },
   { key: 'shell', name: 'Shell residual', fig: 'SEMF', x: 'n', y: 'resid', h: 'resid', colour: 'cat', dim: 2,
-    caption: 'Measured binding minus the fitted liquid drop. Ridges at N = 50, 82 and 126 are magic numbers.' },
+    caption: `Measured binding minus the fitted liquid drop. Ridges near N = ${listAnd(MAGIC_N)} mark the magic numbers.` },
   { key: 'hl', name: 't½ landscape', fig: '', x: 'n', y: 'z', h: 'loghl', colour: 'loghl', dim: 3,
-    caption: 'Height and colour are log₁₀ half-life. Stability is a narrow ridge; lifetimes fall away by 25 orders of magnitude.' },
+    caption: `Height and colour are log₁₀ half-life. Stability is a narrow ridge; measured half-lives span ${Math.round(HL_SPAN[1] - HL_SPAN[0])} orders of magnitude.` },
 ];

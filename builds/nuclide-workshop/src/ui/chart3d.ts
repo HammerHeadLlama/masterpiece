@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { NUCLIDES, label, type Nuclide } from '../physics/nuclides';
 import type { ChainStep } from '../physics/chains';
 import { AXES, axisTitle, range, type AxisKey } from './axes';
-import { EXTREMES } from './card';
+import { EXTREMES } from './axes';
 import type { View3D, View3DEvents } from './view3d-types';
 
 /** Footprint span of the data in world units. Integer axes keep one unit per step. */
