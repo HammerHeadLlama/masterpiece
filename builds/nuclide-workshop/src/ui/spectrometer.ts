@@ -149,6 +149,7 @@ function reset() {
   st.lastT = 0;
   draw();
   renderStats();
+  describeSpectrum(true);
 }
 
 // ---- simulation loop --------------------------------------------------------
@@ -224,11 +225,31 @@ function renderStats() {
         '. Each single peak also loses counts when its partner deposits energy at the same time, so close to the crystal the ratio climbs above 1' + (st.key === '60co' ? ' even with the correlation off' : '') + '.</p>';
     }
   }
+  describeSpectrum();
   $('sp-table').innerHTML =
     `<table><thead><tr><th>Peak (keV)</th><th class="num">Net area</th><th class="num">per 10⁶ decays</th></tr></thead><tbody>${rows.join('')}</tbody></table>` +
     extra +
     '<p class="sp-legend"><span class="sw" style="--c:var(--accent)"></span>photopeak <span class="sw" style="--c:var(--blue)"></span>Compton edge <span class="sw" style="--c:var(--muted)"></span>backscatter <span class="sw" style="--c:var(--sum)"></span>sum</p>' +
     `<p class="sp-src">${srcName(em)} → ${daughterName(em)}, t½ ${fmtHl(em.scheme.hlText)}. Net area: counts within ±${WIN} FWHM and in the sidebands beside it, solved for a Gaussian peak of known width on a flat background (the window holds ${round(100 * erf(2 * WIN * Math.sqrt(Math.log(2))), 0)} % of the peak, the sidebands a few % of its tail). A sideband that would touch a neighbouring peak is dropped; “blended” means a neighbour sits inside the window itself.</p>`;
+}
+
+/** Screen-reader text for the spectrum canvas: source, detector, counts and the largest net peaks.
+ *  Rewritten at most every few seconds so the live region does not chatter while the run fills. */
+let descAt = -Infinity;
+function describeSpectrum(force = false) {
+  const now = performance.now();
+  if (!force && now - descAt < 4000) return;
+  descAt = now;
+  const em = st.em!;
+  const top = st.peaks
+    .map((p) => ({ p, a: peakArea(p.E) }))
+    .filter((x) => x.a && x.a.net > 2 * x.a.sig)
+    .sort((x, y) => y.a!.net - x.a!.net)
+    .slice(0, 3)
+    .map((x) => `${round(x.p.E, 1)} keV (${fmtInt(x.a!.net)} net count${Math.round(x.a!.net) === 1 ? '' : 's'})`);
+  $('sp-desc').textContent =
+    `Pulse-height spectrum of ${srcName(em)} → ${daughterName(em)} in a ${DETECTORS[st.det].name} detector after ${fmtInt(st.decays)} simulated decays. ` +
+    (top.length ? `Largest peaks: ${top.join(', ')}.` : 'No peak is yet 2σ above background.');
 }
 
 const frac = (x: number) => { const d = Math.round(1 / x); return Math.abs(1 / d - x) < 1e-12 ? `1/${d}` : round(x, 4); };

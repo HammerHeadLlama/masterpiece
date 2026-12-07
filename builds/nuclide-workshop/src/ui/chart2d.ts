@@ -22,6 +22,8 @@ export class Chart2D {
   private hovered = -1;
   private chainSteps: ChainStep[] = [];
   private chainShown = 0;
+  /** one-step decay arrows of the selected nuclide, drawn faintly when no chain is active */
+  private preview: ChainStep[] = [];
   /** data window [x0, x1, y0, y1]; null = auto */
   private win: [number, number, number, number] | null = null;
   private dpr = 1;
@@ -52,6 +54,7 @@ export class Chart2D {
   setColours(c: Uint8ClampedArray) { this.col = c; this.draw(); }
   setSelected(i: number) { this.selected = i; this.draw(); }
   setChain(steps: ChainStep[], shown = steps.length) { this.chainSteps = steps; this.chainShown = shown; this.draw(); }
+  setPreview(steps: ChainStep[]) { this.preview = steps; this.draw(); }
   resetView() { this.win = null; this.draw(); }
 
   /** Screen position of a nuclide (CSS px), for overlays. */
@@ -193,6 +196,18 @@ export class Chart2D {
       }
     }
 
+    // decay preview (faint, dashed): where the selected nuclide goes in one step
+    if (this.preview.length) {
+      ctx.save();
+      ctx.strokeStyle = accent; ctx.fillStyle = accent; ctx.lineWidth = 2;
+      ctx.globalAlpha = 0.55; ctx.setLineDash([5, 4]);
+      for (const s of this.preview) {
+        const a = this.screenOf(s.from.i), b = this.screenOf(s.to.i);
+        if (a && b) arrow(ctx, a[0], a[1], b[0], b[1], Math.max(4, sz * 0.3));
+      }
+      ctx.restore();
+    }
+
     // chain arrows
     ctx.strokeStyle = accent; ctx.fillStyle = accent; ctx.lineWidth = 2;
     for (let k = 0; k < Math.min(this.chainShown, this.chainSteps.length); k++) {
@@ -225,6 +240,7 @@ function arrow(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number
   const ex = x1 - ux * inset, ey = y1 - uy * inset;
   ctx.beginPath(); ctx.moveTo(x0 + ux * inset * 0.5, y0 + uy * inset * 0.5); ctx.lineTo(ex, ey); ctx.stroke();
   const hs = 7;
+  ctx.setLineDash([]);
   ctx.beginPath(); ctx.moveTo(ex, ey);
   ctx.lineTo(ex - ux * hs - uy * hs * 0.5, ey - uy * hs + ux * hs * 0.5);
   ctx.lineTo(ex - ux * hs + uy * hs * 0.5, ey - uy * hs - ux * hs * 0.5);

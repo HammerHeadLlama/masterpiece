@@ -1,4 +1,4 @@
-import { buildLevels, NI60_LEVELS, SCHEMES, SOURCE_KEYS, type SourceKey } from '../physics/source';
+import { buildLevels, SCHEMES, SOURCE_KEYS, type SourceKey } from '../physics/source';
 import { ELEMENTS } from './periodic';
 
 export function schemeKeyFor(z: number, n: number): SourceKey | null {
@@ -42,6 +42,9 @@ export function renderLevels(host: HTMLElement, key: SourceKey): void {
     prev = y;
   }
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', class: 'levels', role: 'img' });
+  svg.setAttribute('aria-label', `Level scheme: ${s.sym}-${s.z + s.n} decays by ${mode} to ${ELEMENTS[s.daughter.z]}-${s.daughter.z + s.daughter.n}; ` +
+    shown.map((L) => `${L.e < 1.5 ? 0 : L.e.toFixed(1)} keV${jpAt(s.levels, L.e) ? ' ' + jpAt(s.levels, L.e) : ''}`).join(', ') +
+    (gam.length ? `; strongest gammas ${gam.map((g) => `${g.e.toFixed(1)} keV (${fmtPct(g.I)})`).join(', ')}` : ''));
   const dau = s.daughter;
   const dauName = `${ELEMENTS[dau.z]}-${dau.z + dau.n}`;
   const parName = `${s.sym}-${s.z + s.n}`;
@@ -57,7 +60,7 @@ export function renderLevels(host: HTMLElement, key: SourceKey): void {
   for (const L of shown) {
     const y = ys.get(L.e)!;
     svg.append(el('line', { x1: lx0, y1: y, x2: lx1, y2: y, class: 'lv' }));
-    const jp = key === '60co' ? NI60_LEVELS.find((x) => near(x.e, L.e))?.jp ?? '' : '';
+    const jp = jpAt(s.levels, L.e);
     svg.append(el('text', { x: lx1 + 4, y: y + 4, class: 'lt' }, `${L.e < 1.5 ? 0 : L.e.toFixed(1)}`));
     if (jp) svg.append(el('text', { x: lx0 - 4, y: y + 4, class: 'lt r' }, jp));
     // feeding arrow from parent
@@ -99,6 +102,13 @@ export function renderLevels(host: HTMLElement, key: SourceKey): void {
   note.textContent = `Q = ${s.q.toFixed(1)} keV. Level energies in keV; percentages per 100 decays (ENSDF via IAEA LiveChart).${gam.length > 3 ? ' Gamma labels give energy in keV.' : ''}` +
     (gam.length < s.gammas.length ? ` ${s.gammas.length - gam.length} weaker lines not drawn.` : '');
   host.append(note);
+}
+
+/** Spin-parity of the adopted daughter level closest to e (within 1.5 keV), or ''. */
+function jpAt(levels: { e: number; jp: string }[], e: number): string {
+  let best: { e: number; jp: string } | null = null;
+  for (const L of levels) if (Math.abs(L.e - e) < 1.5 && (!best || Math.abs(L.e - e) < Math.abs(best.e - e))) best = L;
+  return best?.jp ?? '';
 }
 
 function fmtPct(p: number): string {

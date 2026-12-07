@@ -118,6 +118,11 @@ function neighbourhood(nu: Nuclide, act: CardActions): SVGSVGElement {
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', `0 0 ${size + 30} ${size + 24}`);
   svg.setAttribute('class', 'hood');
+  svg.setAttribute('role', 'group');
+  svg.setAttribute('aria-label', `Neighbours of ${label(nu)} on the chart, two cells each way in Z and N`);
+  const svgTitle = document.createElementNS(NS, 'title');
+  svgTitle.textContent = `Neighbours of ${label(nu)}`;
+  svg.append(svgTitle);
   const X = (n: number) => 26 + (n - nu.n + R) * cell;
   const Y = (z: number) => (R - (z - nu.z)) * cell;
   for (let dz = -R; dz <= R; dz++) {
@@ -138,6 +143,16 @@ function neighbourhood(nu: Nuclide, act: CardActions): SVGSVGElement {
         g.append(t);
         g.style.cursor = 'pointer';
         g.addEventListener('click', () => act.pick(o));
+        g.setAttribute('tabindex', '0');
+        g.setAttribute('role', 'button');
+        g.setAttribute('aria-label', o === nu ? `${label(o)} (selected)` : `Select ${label(o)}`);
+        g.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          act.pick(o);
+          // the card re-renders on pick: keep keyboard focus on the newly selected centre cell
+          document.querySelector<SVGGElement>('.hood g[aria-label$="(selected)"]')?.focus();
+        });
         const tt = document.createElementNS(NS, 'title'); tt.textContent = `${label(o)}  ${o.hlText}`; g.append(tt);
       }
       svg.append(g);

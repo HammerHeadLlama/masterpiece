@@ -6,6 +6,8 @@ import type { Vec3 } from './transport';
 export interface Gamma { e: number; I: number; from: number; to: number; alpha: number | null; mult: string }
 export interface Scheme {
   z: number; n: number; sym: string; jp: string; hlText: string; hlSec: number; q: number;
+  /** Daughter adopted levels (ENSDF), energy in keV with spin-parity. */
+  levels: { e: number; jp: string }[];
   daughter: { z: number; n: number; sym: string };
   gammas: Gamma[];
   xrays: { e: number; I: number }[];

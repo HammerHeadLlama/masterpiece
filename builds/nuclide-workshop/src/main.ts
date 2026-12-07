@@ -1,5 +1,5 @@
 import { NUCLIDES, get, label, type Nuclide } from './physics/nuclides';
-import { chain, countModes, type ChainStep } from './physics/chains';
+import { chain, countModes, daughterOf, type ChainStep } from './physics/chains';
 import {
   AXES, CAT_COLOURS, CAT_LABELS, COLOUR_RANGE, PRESETS, axisTitle, colours, ramp,
   type AxisKey, type ColourMode, type Preset,
@@ -134,8 +134,27 @@ function syncControls() {
   for (const b of $('presets').querySelectorAll<HTMLButtonElement>('button')) { b.classList.toggle('on', b.dataset.key === state.preset); b.setAttribute('aria-pressed', String(b.dataset.key === state.preset)); }
   const p = PRESETS.find((q) => q.key === state.preset);
   const cap = $('caption');
-  cap.hidden = !p || !document.body.classList.contains('teacher');
-  if (p) cap.textContent = p.caption;
+  cap.hidden = !document.body.classList.contains('teacher');
+  cap.textContent = p ? p.caption : customCaption();
+  describeChart();
+}
+/** Screen-reader description of the 2D canvas: axes, colouring, how many nuclei are plotted, and the selection. */
+function describeChart() {
+  const ax = AXES[state.x], ay = AXES[state.y];
+  let plotted = 0;
+  for (let i = 0; i < NUCLIDES.length; i++) if (!Number.isNaN(ax.values[i]) && !Number.isNaN(ay.values[i])) plotted++;
+  const colourText = $<HTMLSelectElement>('colour').selectedOptions[0]?.text ?? state.colour;
+  const nu = state.selected;
+  const sel = nu ? ` Selected: ${label(nu)}, ${CAT_LABELS[nu.cat]}, half-life ${nu.hlText || 'unknown'}.` : ' No nucleus selected.';
+  $('c2d-desc').textContent = `${axisTitle(ay)} against ${axisTitle(ax)} for ${plotted} nuclei, coloured by ${colourText}.${sel}`;
+}
+/** Teacher caption for a hand-picked view, built from the axis titles: "Y against X, coloured by …". */
+function customCaption(): string {
+  const colourSel = $<HTMLSelectElement>('colour');
+  const colourText = colourSel.selectedOptions[0]?.text ?? state.colour;
+  let s = `Custom view: ${axisTitle(AXES[state.y])} against ${axisTitle(AXES[state.x])}`;
+  if (state.dim === 3) s += `, bar height ${axisTitle(AXES[state.h])}`;
+  return `${s}, coloured by ${colourText}.`;
 }
 function applyAxes() {
   chart.setAxes(state.x, state.y);
@@ -166,6 +185,7 @@ async function ensure3D(): Promise<View3D> {
     v.setAxes(state.x, state.y, state.h);
     if (state.selected) v.setSelected(state.selected.i);
     if (state.chain) v.setChain(state.chain.steps, state.chain.shown);
+    v.setPreview(previewSteps());
     return v;
   });
   return view3dLoading;
@@ -191,6 +211,9 @@ async function setDim(d: 2 | 3) {
     $('c3d-host').hidden = false;
     v.show(true);
   } else {
+    // settle the bars back onto the flat map before swapping canvases
+    if (view3d && !$('c3d-host').hidden) await view3d.flatten();
+    if (state.dim !== 2) return;
     view3d?.show(false);
     $('c3d-host').hidden = true;
     c2.hidden = false;
@@ -257,9 +280,11 @@ find.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryFind(); });
 function select(nu: Nuclide, opts: { keepChain?: boolean } = {}) {
   state.selected = nu;
   if (!opts.keepChain) closeChain();
+  updatePreview();
   chart.setSelected(nu.i);
   view3d?.setSelected(nu.i);
   renderSelected();
+  describeChart();
   const h = `#${label(nu)}`;
   if (location.hash !== h) history.replaceState(null, '', h);
 }
@@ -273,12 +298,33 @@ function renderSelected() {
   });
 }
 
+// ---- one-step decay preview ---------------------------------------------------
+/** Arrows from the selected nuclide to each listed daughter in the data; none while a chain is active. */
+function previewSteps(): ChainStep[] {
+  const nu = state.selected;
+  if (!nu || state.chain) return [];
+  const out: ChainStep[] = [];
+  for (const [mode] of nu.modes) {
+    const d = daughterOf(nu.z, nu.n, mode);
+    if (!d || (d[0] === nu.z && d[1] === nu.n)) continue;
+    const to = get(d[0], d[1]);
+    if (to && !out.some((s) => s.to === to)) out.push({ from: nu, mode, to });
+  }
+  return out;
+}
+function updatePreview() {
+  const steps = previewSteps();
+  chart.setPreview(steps);
+  view3d?.setPreview(steps);
+}
+
 // ---- decay chain stepper ---------------------------------------------------
 const MODE_SYM: Record<string, string> = { A: 'α', 'B-': 'β−', 'B+': 'β+', EC: 'EC', 'EC+B+': 'EC/β+', IT: 'IT', SF: 'SF', P: 'p', N: 'n' };
 let playTimer = 0;
 function startChain(nu: Nuclide) {
   const c = chain(nu);
   state.chain = { ...c, shown: 0 };
+  updatePreview();
   $('chainbar').hidden = false;
   showChainStep(0);
   play(true);
@@ -328,6 +374,7 @@ function closeChain() {
   chart.setChain([], 0);
   view3d?.setChain([], 0);
   $('chainbar').hidden = true;
+  updatePreview();
 }
 $('ch-prev').addEventListener('click', () => { play(false); showChainStep((state.chain?.shown ?? 1) - 1); });
 $('ch-next').addEventListener('click', () => { play(false); showChainStep((state.chain?.shown ?? 0) + 1); });

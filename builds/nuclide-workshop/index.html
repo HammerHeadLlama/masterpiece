@@ -44,7 +44,8 @@
 
     <main>
       <section class="chart-wrap" id="chart-wrap">
-        <canvas id="c2d" aria-label="Nuclide chart"></canvas>
+        <canvas id="c2d" role="img" aria-label="Nuclide chart" aria-describedby="c2d-desc"></canvas>
+        <p id="c2d-desc" class="visually-hidden" aria-live="polite"></p>
         <div id="c3d-host" role="img" aria-label="3D chart of nuclides; drag to rotate, use Find to select a nucleus" hidden></div>
         <div id="labels3d" class="labels3d"></div>
         <div class="legend" id="legend"></div>
@@ -87,7 +88,8 @@
           <div class="sp-stats" id="sp-stats"></div>
         </div>
         <div class="sp-plot">
-          <canvas id="sp-canvas" aria-label="Pulse-height spectrum"></canvas>
+          <canvas id="sp-canvas" role="img" aria-label="Pulse-height spectrum" aria-describedby="sp-desc"></canvas>
+          <p id="sp-desc" class="visually-hidden" aria-live="polite"></p>
           <div class="tip" id="sp-tip" hidden></div>
         </div>
         <div class="sp-table" id="sp-table"></div>

@@ -98,6 +98,8 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; pa
 .hood .cell { fill: var(--panel); stroke: var(--c, var(--border)); stroke-width: 2; }
 .hood .cell.on { fill: color-mix(in srgb, var(--c) 22%, var(--panel)); stroke-width: 3; }
 .hood .cell.empty { stroke: var(--grid); stroke-dasharray: 3 3; stroke-width: 1; }
+.hood g[role=button]:focus { outline: none; }
+.hood g[role=button]:focus-visible .cell { stroke: var(--accent); stroke-width: 4; }
 .hood .ct { font-size: 11px; text-anchor: middle; fill: var(--fg); font-family: var(--font-num); }
 .hood .ct.muted { fill: var(--muted); }
 .hood .harrow { stroke: var(--accent); stroke-width: 2.5; }
@@ -169,3 +171,6 @@ body.teacher .btn, body.teacher select, body.teacher input, body.teacher .toolba
 body.teacher .caption { font-size: 19px; line-height: 1.5; padding: 14px 18px; }
 body.teacher .tip, body.teacher .sp-table, body.teacher .sp-stats, body.teacher .note, body.teacher .sp-src, body.teacher .sp-sum { font-size: 16px; }
 body.teacher .hint { font-size: 14px; }
+
+/* text alternatives for the canvases: read by screen readers, not shown */
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }

@@ -123,6 +123,17 @@ for (const s of SOURCES) {
         }
       : null,
   };
+  // Daughter adopted levels (ENSDF via IAEA LiveChart, fields=levels) for the level-scheme Jπ labels.
+  // Kept only up to the highest level the decay feeds or a gamma starts from.
+  if (daughter) {
+    const a = daughter.z + daughter.n;
+    const file = daughter.z === 28 && a === 60 ? 'ni60_levels.csv' : `${a}${String(daughter.sym).toLowerCase()}_levels.csv`;
+    const top = Math.max(0, ...gammas.map((x) => x.from), ...schemes[s.key].alphas.map((x) => x.level ?? 0),
+      ...schemes[s.key].betaMinus.map((x) => x.level ?? 0), ...schemes[s.key].betaPlus.map((x) => x.level ?? 0));
+    schemes[s.key].levels = parseCsv(raw(file))
+      .map((r) => ({ e: num(r.energy), jp: r.jp || '' }))
+      .filter((l) => l.e !== null && l.e <= top + 2);
+  }
 }
 // Ni-60 adopted levels (for the Co-60 card)
 schemes.ni60Levels = parseCsv(raw('ni60_levels.csv'))

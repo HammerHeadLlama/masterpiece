@@ -126,9 +126,10 @@ export function createView3D(host: HTMLElement, labels: HTMLElement, ev: View3DE
   let axes: [AxisKey, AxisKey, AxisKey] = ['n', 'z', 'mpn'];
   let selected = -1, hovered = -1;
   let chainSteps: ChainStep[] = [], chainShown = 0;
+  let preview: ChainStep[] = [];
   let visible = false;
   let raf = 0;
-  let tween: { t0: number; dur: number; from: THREE.Spherical; to: THREE.Spherical; lift0: number; lift1: number } | null = null;
+  let tween: { t0: number; dur: number; from: THREE.Spherical; to: THREE.Spherical; lift0: number; lift1: number; done?: () => void } | null = null;
 
   // ---- html overlays: valley labels + axis titles --------------------------
   labels.innerHTML = '';
@@ -224,8 +225,8 @@ export function createView3D(host: HTMLElement, labels: HTMLElement, ev: View3DE
     }
     arrows.clear();
     const accent = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#d9480f');
-    for (let k = 0; k < Math.min(chainShown, chainSteps.length); k++) {
-      const s = chainSteps[k];
+    const steps = [...chainSteps.slice(0, chainShown).map((s) => ({ s, faint: false })), ...preview.map((s) => ({ s, faint: true }))];
+    for (const { s, faint } of steps) {
       if (!ok[s.from.i] || !ok[s.to.i]) continue;
       const a = topOf(s.from.i).add(new THREE.Vector3(0, foot * 0.6, 0));
       const b = topOf(s.to.i).add(new THREE.Vector3(0, foot * 0.6, 0));
@@ -233,7 +234,9 @@ export function createView3D(host: HTMLElement, labels: HTMLElement, ev: View3DE
       const len = d.length();
       if (len < 1e-6) continue; // IT: same cell
       const head = Math.min(len * 0.45, Math.max(1.2, foot * 1.4));
-      arrows.add(new THREE.ArrowHelper(d.normalize(), a, len, accent, head, head * 0.6));
+      const arr = new THREE.ArrowHelper(d.normalize(), a, len, accent, head, head * 0.6);
+      if (faint) for (const m of [arr.line.material, arr.cone.material] as THREE.Material[]) { m.transparent = true; m.opacity = 0.45; }
+      arrows.add(arr);
     }
   }
 
@@ -260,6 +263,7 @@ export function createView3D(host: HTMLElement, labels: HTMLElement, ev: View3DE
 
   function startTween(to: THREE.Spherical, lift1: number) {
     const from = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+    tween?.done?.();
     tween = { t0: performance.now(), dur: reduceMotion() ? 0 : 1100, from, to, lift0: lift, lift1 };
     controls.target.copy(centre);
     kick();
@@ -340,7 +344,7 @@ export function createView3D(host: HTMLElement, labels: HTMLElement, ev: View3DE
       lift = tween.lift0 + (tween.lift1 - tween.lift0) * k;
       applyMatrices();
       placeCamera(s);
-      if (t >= 1) tween = null; else again = true;
+      if (t >= 1) { const done = tween.done; tween = null; done?.(); } else again = true;
     }
     if (controls.update()) again = true;
     renderer.render(scene, camera);
@@ -379,7 +383,14 @@ export function createView3D(host: HTMLElement, labels: HTMLElement, ev: View3DE
         applyMatrices();
         placeCamera(TOP());
         startTween(TILT(), 1);
-      } else if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      } else {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        const done = tween?.done; tween = null; done?.();
+      }
+    },
+    flatten() {
+      if (!visible) return Promise.resolve();
+      return new Promise<void>((resolve) => { startTween(TOP(), 0); tween!.done = resolve; });
     },
     setAxes(x, y, h) {
       const changed = x !== axes[0] || y !== axes[1];
@@ -391,6 +402,7 @@ export function createView3D(host: HTMLElement, labels: HTMLElement, ev: View3DE
     setColours,
     setSelected(i) { selected = i; placeBox(selBox, selected, 1.5); kick(); },
     setChain(steps, shown) { chainSteps = steps; chainShown = shown; buildArrows(); kick(); },
+    setPreview(steps) { preview = steps; buildArrows(); kick(); },
     resetView() { startTween(TILT(), 1); },
   };
 }
