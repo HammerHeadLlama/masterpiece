@@ -1,0 +1,6 @@
+[
+  { "gate": "angular.1", "check": "γγ station: fit a₂, a₄ and anisotropy from simulated coincidences, α = 3°, 10 angles, 1e11 decays each", "tolerance": "within 4σ of 1/8, 1/24, 1/6", "prototype": "z(a₂) mean −0.14 sd 1.07; z(a₄) 0.09 sd 1.06 (3e10 decays)", "lines": 2 },
+  { "gate": "angular.2", "check": "γγ station: isotropic control, α = 10°", "tolerance": "flat χ² (9 dof) < 27.88; a₂, a₄ within 4σ of 0", "prototype": "χ² mean 9.07", "lines": 1 },
+  { "gate": "angular.3", "check": "γγ station: cone attenuation Q₂, Q₄ closed form vs Simpson, α = 1°–45°", "tolerance": "1e-9; Q₂ = ½cosα(1+cosα) to 1e-12", "prototype": "4.9e-13", "lines": 1 },
+  { "gate": "angular.4", "check": "γγ station: anisotropy with α = 20° detectors vs Q_k-attenuated prediction", "tolerance": "within 4σ of prediction; below 1/6 by > 4σ", "prototype": "0.13561; z mean 0.02 sd 1.03; z vs ideal −8.3", "lines": 1 }
+]
