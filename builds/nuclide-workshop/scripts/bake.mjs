@@ -139,6 +139,45 @@ for (const s of SOURCES) {
 schemes.ni60Levels = parseCsv(raw('ni60_levels.csv'))
   .map((r) => ({ e: num(r.energy), jp: r.jp, hl: `${r.half_life} ${r.unit_hl}`.trim() }))
   .filter((l) => l.e !== null && l.e <= 2600);
+// Isomeric levels with their own transitions (isomer station). For a parent isomer (Tc-99m, Co-60m,
+// Ba-133m) the rows are the IT gammas of the isomer's decay; Ba-137m is the 661.659 keV level fed in
+// Cs-137 β⁻ decay. `out` leaves the isomeric level, `below` are lines further down the IT cascade.
+// Intensities are per 100 decays of the record's parent (per 100 Cs-137 decays for Ba-137m).
+const ISOMERS = [
+  { key: '137cs', name: 'Ba-137m', z: 56, n: 81, level: 661.659, parentIsomer: false },
+  { key: '99tc', name: 'Tc-99m', z: 43, n: 56, level: 142.6836, parentIsomer: true },
+  { key: '60co', name: 'Co-60m', z: 27, n: 33, level: 58.603, parentIsomer: true },
+  { key: '133ba', name: 'Ba-133m', z: 56, n: 77, level: 288.252, parentIsomer: true },
+];
+const groundJp = (z, n) => gs.find((r) => num(r.z) === z && num(r.n) === n)?.jp ?? '';
+schemes.isomers = ISOMERS.map((iso) => {
+  const g = parseCsv(raw(`${iso.key}_g.csv`));
+  const rows = g.filter((r) => (iso.parentIsomer ? (num(r.p_energy) ?? 0) !== 0 && r.decay === 'IT' : (num(r.p_energy) ?? 0) === 0)
+    && num(r.start_level_energy) !== null && num(r.intensity) !== null);
+  const tr = (r) => ({
+    e: num(r.energy), I: num(r.intensity), dI: num(r.unc_i), from: num(r.start_level_energy), to: num(r.end_level_energy),
+    alpha: num(r.conversion_coeff) ?? 0, mult: r.multipolarity || '',
+  });
+  const out = rows.filter((r) => Math.abs(num(r.start_level_energy) - iso.level) < 1).map(tr);
+  const lows = new Set(out.map((t) => t.to));
+  const below = rows.filter((r) => [...lows].some((e) => e > 0 && Math.abs(num(r.start_level_energy) - e) < 0.1)).map(tr);
+  const head = rows.find((r) => Math.abs(num(r.start_level_energy) - iso.level) < 1);
+  const rec = {
+    key: iso.key, name: iso.name, z: iso.z, n: iso.n, level: iso.level,
+    hlSec: num(head?.start_level_hl), groundJp: groundJp(iso.z, iso.n), out, below,
+  };
+  if (iso.parentIsomer) {
+    rec.jp = head.jp;
+    rec.itFrac = num(head['decay_%']) / 100;
+  } else {
+    rec.jp = parseCsv(raw(`${iso.z + iso.n}${schemes[iso.key].daughter.sym.toLowerCase()}_levels.csv`))
+      .find((l) => Math.abs(num(l.energy) - iso.level) < 1)?.jp ?? '';
+    rec.itFrac = 1;
+    const feed = parseCsv(raw(`${iso.key}_bm.csv`)).find((r) => Math.abs(num(r.daughter_level_energy) - iso.level) < 1);
+    rec.feed = { I: num(feed.intensity_beta), dI: num(feed.unc_ib) };
+  }
+  return rec;
+});
 writeFileSync(join(outDir, 'schemes.json'), JSON.stringify(schemes, null, 1));
 console.log(`schemes.json: ${SOURCES.length} sources`);
 

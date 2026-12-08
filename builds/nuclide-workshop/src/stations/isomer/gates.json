@@ -1,0 +1,7 @@
+[
+  { "gate": "isomer.1", "check": "Isomer station: Weisskopf rates from the general formula vs textbook coefficients E1–E4, M1–M4", "tolerance": "≤ 7% each (2-figure textbook rounding; M3 is the worst)", "prototype": "worst 6.3% (M3: 15.0 vs 16)", "lines": 1 },
+  { "gate": "isomer.2", "check": "Isomer station: α of Ba-137m from I(662)/I(β⁻ feed) = 1/(1+α) vs the quoted α", "tolerance": "within 2σ of 0.1124 (σ from the quoted intensity uncertainties)", "prototype": "0.1128 ± 0.0035 (z = 0.12)", "lines": 1 },
+  { "gate": "isomer.3", "check": "Isomer station: decay 1e5 Ba-137m nuclei; exponential ML half-life and conversion-electron/γ ratio", "tolerance": "within 4σ of 153.12 s and of α = 0.1124", "prototype": "z(T½) mean 0.03 sd 1.00; z(ratio) mean 0.12 sd 1.06", "lines": 1 },
+  { "gate": "isomer.4", "check": "Isomer station: decay 1e6 Tc-99m nuclei; 140.5 keV photons per decay", "tolerance": "within 4σ (binomial) of the model 0.8902 and within 1σ of the dataset 0.89 ± 0.04", "prototype": "z mean 0.11 sd 0.99", "lines": 1 },
+  { "gate": "isomer.5", "check": "Isomer station: M4 isomers (Ba-137m 662 keV, Tc-99m 142.6 keV) sit near the Weisskopf line", "tolerance": "−1 < log₁₀F < 2", "prototype": "−0.30, −0.82", "lines": 1 }
+]
