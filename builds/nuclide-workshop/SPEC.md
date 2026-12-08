@@ -137,7 +137,7 @@ Cut order, if the 4 h runs out:
 4. Chain animation (keep the static arrows).
 
 ## Out of scope (later stations, see weeks/2026-W50-nuclide-workshop.md)
-Decay-chain dice / Bateman, Gamow / Geiger–Nuttall, Rutherford scattering, shell-model level filling, isomer physics beyond Co-60m on the card, and a lead shield or backscatter geometry.
+Decay-chain dice / Bateman, Gamow / Geiger–Nuttall, Rutherford scattering, shell-model level filling, isomer physics beyond Co-60m on the card, and a lead shield or backscatter geometry. All of these are now built as stations; isomer physics and the lead shield and backscatter geometry were added 2026-12-08 (`stations/isomer/SPEC.md`, `stations/shield/SPEC.md`).
 
 ## Ship
 `npm run readme:gates`, then a browser check and a local commit. Daniel pushes. Add a LOG.md line: date | nuclide-workshop | shipped | https://hammerheadllama.github.io/masterpiece/nuclide-workshop/ | lesson.
