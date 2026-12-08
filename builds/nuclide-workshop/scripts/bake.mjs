@@ -200,6 +200,7 @@ const NA = 6.02214076e23;
 const na = nistTable('nist_z11.html');
 const iod = nistTable('nist_z53.html');
 const ge = nistTable('nist_ge.html');
+const pb = nistTable('nist_z82.html');
 writeFileSync(
   join(outDir, 'attenuation.json'),
   JSON.stringify({
@@ -208,12 +209,14 @@ writeFileSync(
       Na: { Z: 11, A: 22.98977, rows: na },
       I: { Z: 53, A: 126.90447, rows: iod },
       Ge: { Z: 32, A: 72.63, rows: ge },
+      Pb: { Z: 82, A: 207.2, rows: pb },
     },
     materials: {
       NaI: { density: 3.667, parts: [['Na', 22.98977 / 149.894], ['I', 126.90447 / 149.894]] },
       Ge: { density: 5.323, parts: [['Ge', 1]] },
+      Pb: { density: 11.35, parts: [['Pb', 1]] },
     },
     avogadro: NA,
   }),
 );
-console.log(`attenuation.json: Na ${na.length}, I ${iod.length}, Ge ${ge.length} rows`);
+console.log(`attenuation.json: Na ${na.length}, I ${iod.length}, Ge ${ge.length}, Pb ${pb.length} rows`);

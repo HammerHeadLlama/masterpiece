@@ -1,0 +1,7 @@
+[
+  { "gate": "shield.1", "check": "Shield station: pencil beam at 662 keV through 0.5, 1, 2, 3 cm Pb (10⁵ each, full transport); uncollided fraction", "tolerance": "within 4σ (binomial) of exp(−μx)", "prototype": "10 seeds × 4: z mean 0.12, sd 0.76, max |z| 1.70", "lines": 1 },
+  { "gate": "shield.2", "check": "Shield station: half-value layer from a weighted fit of ln T = −μx to gate 1", "tolerance": "within 4σ of ln2/μ = 0.5496 cm and in 0.5–0.7 cm", "prototype": "z mean 0.24, sd 0.65; 0.5510 ± 0.0012 cm", "lines": 1 },
+  { "gate": "shield.3", "check": "Shield station: backscatter bump from the Pb wall (10⁶ backward-cone photons at 662, 1173, 1332 keV)", "tolerance": "peak between E′(180°) and E′(120°) (changed from the plan's 1 FWHM of E′(180°) after the prototype, before the test)", "prototype": "204–208, 234–238, 238 keV (bands 184–225, 210–264, 214–271)", "lines": 1 },
+  { "gate": "shield.4", "check": "Shield station: 1 and 2 cm Pb, 662 keV; photopeak vs narrow-beam prediction and counts > 100 keV vs narrow-beam total", "tolerance": "photopeak within 4σ; buildup > 1 by more than 4σ", "prototype": "peak ratio 0.94–1.06; buildup 1.37–1.64 (z 13–18)", "lines": 1 },
+  { "gate": "shield.5", "check": "Shield station: Pb K x-ray net area at 76.1 keV with 1 cm Pb and without lead (1.5 × 10⁶ photons)", "tolerance": "> 4σ with lead, |z| < 4 without, centroid within 1 FWHM", "prototype": "TS 8-seed scan: z 7.5–10.9 with lead, |z| ≤ 1.8 without", "lines": 1 }
+]

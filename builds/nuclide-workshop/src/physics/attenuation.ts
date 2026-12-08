@@ -23,7 +23,7 @@ function muRhoElement(el: El, E: number): number {
   return Math.exp(Math.log(r[lo][1]) + t * Math.log(r[hi][1] / r[lo][1]));
 }
 
-export type MaterialName = 'NaI' | 'Ge';
+export type MaterialName = 'NaI' | 'Ge' | 'Pb';
 
 export interface Material {
   name: MaterialName;
@@ -57,4 +57,13 @@ export function material(name: MaterialName): Material {
     muCompton,
     muPhoto: (E: number) => Math.max(0, muTotal(E) - muCompton(E)),
   };
+}
+
+/** An absorption edge of one element read from the table: the energy (keV) that repeats with a jump in μ/ρ,
+ *  the first one above `aboveKev`, and the jump ratio r = μ/ρ(above) / μ/ρ(below). */
+export function absorptionEdge(element: string, aboveKev: number): { E: number; jump: number } {
+  const r = T.elements[element].rows;
+  for (let i = 1; i < r.length; i++)
+    if (r[i][0] === r[i - 1][0] && r[i][0] * 1000 > aboveKev) return { E: r[i][0] * 1000, jump: r[i][1] / r[i - 1][1] };
+  throw new Error(`no edge above ${aboveKev} keV for ${element}`);
 }
