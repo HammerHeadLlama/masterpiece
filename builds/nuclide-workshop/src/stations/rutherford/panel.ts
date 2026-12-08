@@ -181,7 +181,7 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
     g.strokeStyle = grid; g.fillStyle = muted; g.font = cfont(11, css('--font-num')); g.lineWidth = 1;
     for (let d = 0; d <= 180; d += 30) {
       g.beginPath(); g.moveTo(X(d * DEG), T); g.lineTo(X(d * DEG), T + ph); g.stroke();
-      g.fillText(`${d}°`, X(d * DEG) - 8, h - 12);
+      xLabel(g, `${d}°`, X(d * DEG), w, h - 12);
     }
     if (logY) {
       for (let e = Math.ceil(Math.log10(ymin)); e <= Math.log10(ymax * 1.6); e++) {
@@ -196,7 +196,7 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
         g.fillText(fmt(v, 2), 4, y + 3);
       }
     }
-    g.fillText('θ', L + pw - 8, h - 1);
+    xLabel(g, 'θ', w, w, h - 1);
     // bars
     for (let j = 0; j < NB; j++) {
       const x0 = X(EDGES[j]) + 1, x1 = X(EDGES[j + 1]) - 1;
@@ -261,7 +261,7 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
       rows.push(['scan: R̂ = min ρ (elastic)', `${fmt(scanResult.R, 4)} fm`]);
       rows.push(['scan: r̂₀', `${fmt(scanResult.r0, 4)} fm (input ${fmt(scanResult.Rin, 3)})`]);
     }
-    read.innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+    read.innerHTML = rows.map(([k, v]) => `<div${v.length > 14 ? ' class="wide"' : ''}><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   }
 
   function drawScan(): void {
@@ -280,9 +280,9 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
     const step = 10 ** Math.floor(Math.log10(xmax / 3));
     for (let r = 0; r <= xmax; r += step) {
       g.beginPath(); g.moveTo(X(r), T); g.lineTo(X(r), T + ph); g.stroke();
-      g.fillText(`${fmt(r, 2)}`, X(r) - 6, h - 12);
+      xLabel(g, `${fmt(r, 2)}`, X(r), w, h - 12);
     }
-    g.fillText('ρ (fm)', L + pw - 34, h - 1);
+    xLabel(g, 'ρ (fm)', w, w, h - 1);
     g.strokeStyle = fg; g.setLineDash([2, 3]);
     g.beginPath(); g.moveTo(L, Y(1)); g.lineTo(L + pw, Y(1)); g.stroke(); g.setLineDash([]);
     g.fillStyle = blue;
@@ -375,3 +375,9 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
     logChk.removeEventListener('change', onLog);
   };
 };
+
+/** Draw an x-axis label centred on x, shifted so it never runs past either canvas edge. */
+function xLabel(g: CanvasRenderingContext2D, text: string, x: number, w: number, y: number): void {
+  const tw = g.measureText(text).width;
+  g.fillText(text, Math.max(0, Math.min(w - tw - 2, x - tw / 2)), y);
+}
