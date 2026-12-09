@@ -110,6 +110,11 @@ function setDim(dtId: string, dim: boolean, note: string) {
 function render() {
   const T = Number(tInput.value);
   const rc = Number(rcInput.value);
+  // slider track fill: how far along each range the thumb sits
+  for (const el of [tInput, rcInput]) {
+    const lo = Number(el.min), hi = Number(el.max);
+    el.style.setProperty('--p', `${hi > lo ? ((Number(el.value) - lo) / (hi - lo)) * 100 : 0}%`);
+  }
   if (!perT || perT.T !== T) perT = computePerT(T);
   const p = perT;
   const tot = totals(g, T, rc);
