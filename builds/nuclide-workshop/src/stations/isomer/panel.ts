@@ -4,6 +4,7 @@
 import './isomer.css';
 import type { Nuclide } from '../../physics/nuclides';
 import { Rng } from '../../physics/rng';
+import { svgTextFloor } from '../../ui/teacher';
 import type { MountStation } from '../types';
 import type { Transition } from './physics';
 import {
@@ -93,12 +94,12 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
   const left = html('div', 'iso-col', '', grid);
   const right = html('div', 'iso-col', '', grid);
 
-  const plot = svg('svg', { viewBox: '0 0 440 330', class: 'iso-plot', role: 'img' }, left);
+  const plot = svg('svg', { viewBox: '0 0 440 330', class: 'iso-plot', role: 'img' }, html('div', 'iso-scroll', '', left));
   const plotTitle = svg('title', {}, plot);
   const legend = html('p', 'iso-legend', '', left);
   const transTable = html('table', 'iso-table', '', html('div', 'iso-tablewrap', '', left));
 
-  const levels = svg('svg', { viewBox: '0 0 400 210', class: 'iso-levels', role: 'img' }, right);
+  const levels = svg('svg', { viewBox: '0 0 400 210', class: 'iso-levels', role: 'img' }, html('div', 'iso-scroll', '', right));
   const levelsTitle = svg('title', {}, levels);
   const rules = html('p', 'iso-rules', '', right);
 
@@ -106,13 +107,18 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
   const mcBtns = html('div', 'iso-btns', '', mcBox);
   const runB = html('button', 'btn primary', '', mcBtns) as HTMLButtonElement;
   runB.type = 'button';
-  const pop = svg('svg', { viewBox: '0 0 360 185', class: 'iso-pop', role: 'img' }, mcBox);
+  const pop = svg('svg', { viewBox: '0 0 360 185', class: 'iso-pop', role: 'img' }, html('div', 'iso-scroll', '', mcBox));
   const popTitle = svg('title', {}, pop);
   const mcTable = html('table', 'iso-table', '', mcBox);
   const live = html('p', 'visually-hidden', '', mcBox);
   live.setAttribute('aria-live', 'polite');
+  // label sizes and the gaps between them follow the rendered size (>= 11px on a phone)
+  let ready = false;
+  const plotFs = svgTextFloor(plot, 11.5, () => { if (ready) drawPlot(); });
+  const floors = [plotFs, svgTextFloor(levels), svgTextFloor(pop)];
 
   // ---------- T½ vs E plot ----------
+  // margins grow with the label size (svgTextFloor): room for 10⁻¹⁸ ticks and the axis titles
   const P = { l: 60, r: 380, t: 12, b: 290 };
   const EMIN = 1, EMAX = 3000;       // keV
   const LY0 = -18, LY1 = 20;          // log10 seconds
@@ -123,23 +129,32 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
   function drawPlot() {
     plot.replaceChildren(plotTitle);
     const a = A(st.iso);
+    const fs = plotFs.fs();
+    P.l = Math.max(60, 3.8 * fs + 12);
+    P.b = Math.min(290, 330 - 2.75 * fs - 2);
+    const avoid: SVGGraphicsElement[] = []; // labels a transition label must not cover
     for (let ly = LY0; ly <= LY1; ly += 6) {
       svg('line', { x1: P.l, x2: P.r, y1: Y(ly), y2: Y(ly), class: 'iso-grid' }, plot);
-      svg('text', { x: P.l - 6, y: Y(ly) + 4, 'text-anchor': 'end', class: 'iso-tick' }, plot).textContent = `10${sup(ly)}`;
+      const t = svg('text', { x: P.l - 6, y: Y(ly) + 0.35 * fs, 'text-anchor': 'end', class: 'iso-tick' }, plot);
+      t.textContent = `10${sup(ly)}`;
+      avoid.push(t);
     }
     for (const e of [1, 10, 100, 1000]) {
       svg('line', { x1: X(e), x2: X(e), y1: P.t, y2: P.b, class: 'iso-grid' }, plot);
-      svg('text', { x: X(e), y: P.b + 16, 'text-anchor': e === EMIN ? 'start' : 'middle', class: 'iso-tick' }, plot).textContent = e >= 1000 ? `${e / 1000} MeV` : `${e} keV`;
+      svg('text', { x: X(e), y: P.b + 1.1 * fs + 2, 'text-anchor': e === EMIN ? 'start' : 'middle', class: 'iso-tick' }, plot).textContent = e >= 1000 ? `${e / 1000} MeV` : `${e} keV`;
     }
     // reference marks: 1 ps, 1 s, 1 day
     for (const [s, lab] of [[1e-12, '1 ps'], [1, '1 s'], [86400, '1 day']] as [number, string][]) {
       svg('line', { x1: P.l, x2: P.r, y1: Y(Math.log10(s)), y2: Y(Math.log10(s)), class: 'iso-ref' }, plot);
-      svg('text', { x: P.l + 4, y: Y(Math.log10(s)) - 3, class: 'iso-reflab' }, plot).textContent = lab;
+      const t = svg('text', { x: P.l + 4, y: Y(Math.log10(s)) - 3, class: 'iso-reflab' }, plot);
+      t.textContent = lab;
+      avoid.push(t);
     }
     svg('line', { x1: P.l, x2: P.r, y1: P.b, y2: P.b, class: 'iso-axis' }, plot);
     svg('line', { x1: P.l, x2: P.l, y1: P.t, y2: P.b, class: 'iso-axis' }, plot);
-    svg('text', { x: (P.l + P.r) / 2, y: 324, 'text-anchor': 'middle', class: 'iso-tick' }, plot).textContent = 'γ energy';
-    svg('text', { x: 15, y: (P.t + P.b) / 2, 'text-anchor': 'middle', class: 'iso-tick', transform: `rotate(-90 15 ${(P.t + P.b) / 2})` }, plot)
+    svg('text', { x: (P.l + P.r) / 2, y: P.b + 2.45 * fs + 2, 'text-anchor': 'middle', class: 'iso-tick' }, plot).textContent = 'γ energy';
+    const yx = 1.05 * fs + 1;
+    svg('text', { x: yx, y: (P.t + P.b) / 2, 'text-anchor': 'middle', class: 'iso-tick', transform: `rotate(-90 ${yx} ${(P.t + P.b) / 2})` }, plot)
       .textContent = 'partial γ half-life (s)';
 
     // Weisskopf lines for this A: straight lines on log-log (T ∝ E^−(2L+1))
@@ -158,18 +173,25 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
       if (!d) continue;
       svg('path', { d, class: `iso-w iso-w-${m.kind}` }, plot);
       const lx = lastIn!;
-      const lab = svg('text', { x: Math.min(P.r + 4, X(lx) + 4), y: Y(clampY(ly(lx))) + 4, class: `iso-wlab iso-w-${m.kind}` }, plot);
+      const lab = svg('text', { x: Math.min(P.r + 4, X(lx) + 4), y: Y(clampY(ly(lx))) + 0.35 * fs, class: `iso-wlab iso-w-${m.kind}` }, plot);
       lab.textContent = `${m.kind}${m.L}`;
       wlabs.push({ x: +lab.getAttribute('x')!, y: +lab.getAttribute('y')!, el: lab });
     }
     // EL and ML lines of the same L leave the plot close together: push their labels apart vertically
-    const gap = 14; // ≥ 1.1 × the teacher-mode SVG font size (12.5 viewBox units, isomer.css), so it holds in both modes
+    const gap = 1.15 * fs; // live SVG font size in viewBox units (svgTextFloor), so labels never touch
     wlabs.sort((p, q) => p.y - q.y);
     for (let i = 1; i < wlabs.length; i++) {
       for (let j = 0; j < i; j++) {
-        if (Math.abs(wlabs[i].x - wlabs[j].x) < 26 && wlabs[i].y - wlabs[j].y < gap) wlabs[i].y = wlabs[j].y + gap;
+        if (Math.abs(wlabs[i].x - wlabs[j].x) < 2.2 * fs && wlabs[i].y - wlabs[j].y < gap) wlabs[i].y = wlabs[j].y + gap;
       }
+    }
+    // then pull any pushed past the x axis back up, keeping the gaps
+    for (let i = wlabs.length - 1, cap = P.b - 2; i >= 0; i--) {
+      if (wlabs[i].y > cap) wlabs[i].y = cap;
+      if (i > 0 && Math.abs(wlabs[i].x - wlabs[i - 1].x) < 2.2 * fs) cap = wlabs[i].y - gap;
+      else cap = P.b - 2;
       wlabs[i].el.setAttribute('y', wlabs[i].y.toFixed(1));
+      avoid.push(wlabs[i].el);
     }
 
     // measured transitions: every isomer, the chosen one highlighted
@@ -183,8 +205,38 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
           `${iso.name} ${h.t.e.toFixed(1)} keV ${h.kind}${h.L}: T½,γ = ${dur(h.tGamma)}, Weisskopf (A = ${A(iso)}) ${dur(h.tW)}, log₁₀F = ${h.logF.toFixed(2)}`;
         if (on) {
           const flip = X(h.t.e) > (P.l + P.r) / 2; // right half: label to the left of the point so it stays inside
-          svg('text', { x: X(h.t.e) + (flip ? -8 : 8), y: Y(clampY(ly)) - 6, 'text-anchor': flip ? 'end' : 'start', class: 'iso-ptlab' }, g).textContent =
-            `${h.t.e < 10 ? h.t.e.toFixed(2) : h.t.e.toFixed(0)} keV, log F = ${h.logF.toFixed(2)}`;
+          const px = X(h.t.e), py = Y(clampY(ly));
+          const lab = svg('text', { x: px + (flip ? -8 : 8), y: py - 6, 'text-anchor': flip ? 'end' : 'start', class: 'iso-ptlab' }, g);
+          lab.textContent = `${h.t.e < 10 ? h.t.e.toFixed(2) : h.t.e.toFixed(0)} keV, log F = ${h.logF.toFixed(2)}`;
+          // above the point, else below it, on either side; first spot that covers no tick, reference or earlier label and stays in the plot
+          const spots = [py - 6, py + fs + 4, py - 6 - fs, py + 2 * fs + 4, py - 6 - 2 * fs, py + 3 * fs + 4]
+            .flatMap((y) => [[flip, y], [!flip, y]] as [boolean, number][]);
+          const place = ([fl, y]: [boolean, number]) => {
+            lab.setAttribute('x', (px + (fl ? -8 : 8)).toFixed(1));
+            lab.setAttribute('text-anchor', fl ? 'end' : 'start');
+            lab.setAttribute('y', y.toFixed(1));
+          };
+          // Penalty: area outside the plot (weighted, since clipped text is unreadable) plus area over other labels.
+          const cost = () => {
+            const b = lab.getBBox();
+            const inW = Math.max(0, Math.min(440, b.x + b.width) - Math.max(P.l, b.x));
+            const inH = Math.max(0, Math.min(P.b, b.y + b.height) - Math.max(0, b.y));
+            let c = 4 * (b.width * b.height - inW * inH);
+            for (const o of avoid) {
+              const q = o.getBBox();
+              c += Math.max(0, Math.min(b.x + b.width, q.x + q.width) - Math.max(b.x, q.x)) * Math.max(0, Math.min(b.y + b.height, q.y + q.height) - Math.max(b.y, q.y));
+            }
+            return c;
+          };
+          let best = spots[0], bestC = Infinity;
+          for (const sp of spots) {
+            place(sp);
+            const c = cost();
+            if (c < bestC) { best = sp; bestC = c; }
+            if (c === 0) break;
+          }
+          place(best);
+          avoid.push(lab);
         }
       }
     }
@@ -412,5 +464,6 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
   });
 
   render();
-  return () => { if (st.raf) cancelAnimationFrame(st.raf); st.raf = 0; st.run = null; };
+  ready = true;
+  return () => { floors.forEach((f) => f.stop()); if (st.raf) cancelAnimationFrame(st.raf); st.raf = 0; st.run = null; };
 };

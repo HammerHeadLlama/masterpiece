@@ -7,6 +7,7 @@ import type { Nuclide } from '../../physics/nuclides';
 import { netArea } from '../../physics/peakarea';
 import { Rng } from '../../physics/rng';
 import { emitter, type SourceKey } from '../../physics/source';
+import { svgTextFloor } from '../../ui/teacher';
 import type { MountStation } from '../types';
 import {
   bumpPeak, cosSlab, CRYSTAL, EMAX, GEOM, K_MEAN, KEV_PER_CH, NB, PB, runStratum, scatterAt, weightedArea,
@@ -39,6 +40,14 @@ function html<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''
 const fx = (v: number, d: number) => (Number.isFinite(v) ? v.toFixed(d) : '–');
 const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 const pow10 = (L: number) => (L === 0 ? '1' : L === 1 ? '10' : `10${L < 0 ? '⁻' : ''}${[...String(Math.abs(L))].map((c) => SUP[+c]).join('')}`);
+/** 2 significant figures; below 10⁻³ as m × 10⁻ⁿ (no raw e-notation on screen). */
+const sci = (v: number) => {
+  if (!(v > 0) || v >= 0.001) return v.toPrecision(2);
+  let L = Math.floor(Math.log10(v));
+  let m = +(v / 10 ** L).toFixed(1);
+  if (m >= 10) { m = 1; L += 1; }
+  return `${m.toFixed(1)} × ${pow10(L)}`;
+};
 const kev = (e: number) => (e < 100 ? e.toFixed(1) : e.toFixed(0));
 
 interface Acc { h: Hist; n: number; decays: number }
@@ -90,16 +99,20 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
 
   const grid = html('div', 'sh-layout', '', host);
   const geoFig = html('figure', '', '', grid);
-  const geo = svg('svg', { viewBox: '0 0 330 330', class: 'sh-geo', role: 'img' }, geoFig);
+  const geo = svg('svg', { viewBox: '0 0 330 330', class: 'sh-geo', role: 'img' }, html('div', 'sh-scroll', '', geoFig));
   const geoTitle = svg('title', {}, geo);
   const geoCap = html('figcaption', '', '', geoFig);
   const specFig = html('figure', '', '', grid);
-  const spec = svg('svg', { viewBox: '0 0 520 330', class: 'sh-spec', role: 'img' }, specFig);
+  const spec = svg('svg', { viewBox: '0 0 520 330', class: 'sh-spec', role: 'img' }, html('div', 'sh-scroll', '', specFig));
   const specTitle = svg('title', {}, spec);
   const specCap = html('figcaption', '', '', specFig);
   const read = html('dl', 'sh-read', '', host);
   const live = html('p', 'visually-hidden', '', host);
   live.setAttribute('aria-live', 'polite');
+  // label sizes and marker-label spacing follow the rendered size (>= 11px on a phone)
+  let ready = false;
+  const specFs = svgTextFloor(spec, 11.5, () => { if (ready && st.run) drawSpec(); });
+  const floors = [specFs, svgTextFloor(geo)];
 
   // ---------- geometry (side view, to scale) ----------
   const G = { s: 9.4, z0: -18, x0: 12, y0: 165 }; // px per cm, leftmost z, its x, axis y
@@ -230,20 +243,27 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
     const L0 = Math.log10(Math.max(bot, top / 1e5)), L1 = Math.log10(top);
     const sy = (v: number) => (v <= 0 ? P.b : P.b - ((Math.max(L0, Math.log10(v)) - L0) / (L1 - L0)) * (P.b - P.t));
 
-    // grid and axes
+    // grid and axes; margins grow with the label size (svgTextFloor) so ticks and titles keep clear
+    const fs = specFs.fs();
+    P.l = Math.max(56, 5 * fs + 12); // two-line y title + 10⁻ⁿ ticks
+    P.b = Math.min(286, 330 - 2.75 * fs - 2);
+    P.t = Math.max(26, 1.3 * fs + 6); // room for the backscatter label above the plot
     for (let L = Math.ceil(L0); L <= L1; L++) {
       svg('line', { x1: P.l, x2: P.r, y1: sy(10 ** L), y2: sy(10 ** L), class: 'sh-grid' }, spec);
-      svg('text', { x: P.l - 5, y: sy(10 ** L) + 4, 'text-anchor': 'end', class: 'sh-tick' }, spec).textContent = pow10(L);
+      svg('text', { x: P.l - 5, y: sy(10 ** L) + 0.35 * fs, 'text-anchor': 'end', class: 'sh-tick' }, spec).textContent = pow10(L);
     }
     for (let e = 0; e <= EMAX; e += 250) {
       svg('line', { x1: sx(e), x2: sx(e), y1: P.t, y2: P.b, class: 'sh-grid' }, spec);
-      svg('text', { x: sx(e), y: P.b + 15, 'text-anchor': e === 0 ? 'start' : e === EMAX ? 'end' : 'middle', class: 'sh-tick' }, spec).textContent = String(e);
+      if (e % 500 && sx(250) - sx(0) < 3.4 * fs) continue; // tight: label every 500 keV only
+      svg('text', { x: sx(e), y: P.b + 1.1 * fs + 2, 'text-anchor': e === 0 ? 'start' : e === EMAX ? 'end' : 'middle', class: 'sh-tick' }, spec).textContent = String(e);
     }
     svg('line', { x1: P.l, x2: P.r, y1: P.b, y2: P.b, class: 'sh-axis' }, spec);
     svg('line', { x1: P.l, x2: P.l, y1: P.t, y2: P.b, class: 'sh-axis' }, spec);
-    svg('text', { x: (P.l + P.r) / 2, y: 324, 'text-anchor': 'middle', class: 'sh-tick' }, spec).textContent = 'deposited energy (keV)';
-    svg('text', { x: 13, y: (P.t + P.b) / 2, 'text-anchor': 'middle', class: 'sh-tick', transform: `rotate(-90 13 ${(P.t + P.b) / 2})` }, spec)
-      .textContent = `counts / ${KEV_PER_CH} keV / 10⁶ decays`;
+    svg('text', { x: (P.l + P.r) / 2, y: P.b + 2.45 * fs + 2, 'text-anchor': 'middle', class: 'sh-tick' }, spec).textContent = 'deposited energy (keV)';
+    const yx = 1.05 * fs + 1, ym = (P.t + P.b) / 2;
+    const yt = svg('text', { x: yx, y: ym, 'text-anchor': 'middle', class: 'sh-tick', transform: `rotate(-90 ${yx} ${ym})` }, spec);
+    svg('tspan', { x: yx, dy: 0 }, yt).textContent = `counts per ${KEV_PER_CH} keV`;
+    svg('tspan', { x: yx, dy: 1.15 * fs }, yt).textContent = 'per 10⁶ decays';
 
     // markers, all computed
     const marks: { e: number; lab: string; cls: string }[] = [];
@@ -256,14 +276,19 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
     const bandHi = Math.max(...gammas().map((g) => scatterAt(g.E, 120)));
     svg('rect', { x: sx(bandLo), y: P.t, width: sx(bandHi) - sx(bandLo), height: P.b - P.t, class: 'sh-band' }, spec);
     svg('text', { x: (sx(bandLo) + sx(bandHi)) / 2, y: P.t - 6, 'text-anchor': 'middle', class: 'sh-mlab band' }, spec).textContent = 'backscatter';
-    let lastX = -1e9, row = 0;
+    // each label takes the highest row where it clears every label already in that row
+    const rowEnds: number[] = [];
     marks.sort((a, b) => a.e - b.e);
     for (const m of marks) {
       const x = sx(m.e);
       svg('line', { x1: x, x2: x, y1: P.t, y2: P.b, class: `sh-mark ${m.cls}` }, spec);
-      row = x - lastX < 34 ? row + 1 : 0;
-      lastX = x;
-      svg('text', { x: x + 3, y: P.t + 12 + row * 13, class: `sh-mlab ${m.cls}` }, spec).textContent = m.lab;
+      const t = svg('text', { x: x + 3, y: 0, class: `sh-mlab ${m.cls}` }, spec);
+      t.textContent = m.lab;
+      const w = t.getBBox().width;
+      let row = rowEnds.findIndex((end) => x + 3 > end + 0.4 * fs);
+      if (row < 0) row = rowEnds.push(0) - 1;
+      rowEnds[row] = x + 3 + w;
+      t.setAttribute('y', (P.t + fs + row * 1.4 * fs).toFixed(1));
     }
 
     // spectra
@@ -313,7 +338,7 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
       const edge = Number.isFinite(res.bump) && res.bump < 120 + 3 * KEV_PER_CH;
       const tBack = Math.exp(-PB.muTotal(lo) * st.x);
       rows.push([`backscatter bump (wall)`, !Number.isFinite(res.bump) ? '…'
-        : edge ? `none: the slab passes ${tBack < 0.001 ? tBack.toExponential(1) : tBack.toPrecision(2)} of ${lo.toFixed(0)} keV photons on the way back`
+        : edge ? `none: the slab passes ${sci(tBack)} of ${lo.toFixed(0)} keV photons on the way back`
         : `${res.bump.toFixed(0)} keV; E′ ${lo.toFixed(0)}–${hi.toFixed(0)} keV for 180°–120°`, true]);
     }
     rows.push(['photons tracked', `${(r.fwd.n + r.predN + r.back.n).toLocaleString('en')}${r.done ? '' : ' …'}`]);
@@ -356,5 +381,6 @@ export const mount: MountStation = (host: HTMLElement, nu: Nuclide) => {
   runB.addEventListener('click', restart);
 
   restart();
-  return () => { if (st.raf) cancelAnimationFrame(st.raf); st.raf = 0; st.run = null; };
+  ready = true;
+  return () => { floors.forEach((f) => f.stop()); if (st.raf) cancelAnimationFrame(st.raf); st.raf = 0; st.run = null; };
 };
