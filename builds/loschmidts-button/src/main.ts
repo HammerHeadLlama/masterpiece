@@ -1,3 +1,9 @@
+import '@fontsource-variable/source-serif-4';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
 import { buildPalette, drawBox, drawDelta, drawEntropy, readTheme, sci, superscript } from './draw';
 import type { Gas } from './gas';
 import measured from './measured.json';
@@ -267,6 +273,8 @@ window.addEventListener('keydown', (ev) => {
 const markDirty = () => (dirty = true);
 for (const c of [boxCanvas, entropyCanvas, deltaCanvas]) new ResizeObserver(markDirty).observe(c);
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', markDirty);
+// Canvas text uses the web fonts; repaint once they have loaded.
+document.fonts.ready.then(markDirty);
 
 // ---------------------------------------------------------------- render
 
