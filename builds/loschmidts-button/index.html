@@ -200,6 +200,24 @@
       summary:hover { color: var(--fg); }
       details dl { margin-top: var(--s-2); }
       .note { margin: var(--s-2) 0 0; font-size: var(--t-sm); color: var(--muted); }
+      /* Motion: press feedback and quick colour changes only. */
+      #reverse, button.small, select, input[type='number'], summary {
+        transition:
+          background-color 150ms var(--ease-out),
+          border-color 150ms var(--ease-out),
+          color 150ms var(--ease-out),
+          transform 120ms var(--ease-out);
+      }
+      #reverse:enabled:active, button.small:enabled:active { transform: scale(0.97); }
+      @media (hover: hover) and (pointer: fine) {
+        #reverse:enabled:hover { background: color-mix(in oklab, var(--accent) 86%, var(--fg)); }
+        button.small:enabled:hover { border-color: var(--muted); background: var(--panel); }
+        select:hover, input[type='number']:hover { border-color: var(--muted); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #reverse, button.small, select, input[type='number'], summary { transition: none; }
+        #reverse:enabled:active, button.small:enabled:active { transform: none; }
+      }
       @media (max-width: 900px) {
         main { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding: var(--s-2) var(--s-3) var(--s-4); }
         header { padding: var(--s-3) var(--s-3) var(--s-1); }
