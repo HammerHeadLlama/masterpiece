@@ -73,10 +73,12 @@
         border: 1px solid var(--border);
         border-radius: 8px;
       }
-      #box { aspect-ratio: 1; border-radius: 4px; }
+      #box { aspect-ratio: 1; border: 2px solid var(--fg); border-radius: 2px; }
       #entropy, #delta { height: 300px; }
-      .bar { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
-      .bar span.ramp { height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--disk), var(--warm), var(--hot)); }
+      .bar { display: grid; grid-template-columns: auto 1fr auto 24px auto; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+      .bar .ramp { height: 8px; border-radius: 4px 0 0 4px; background: linear-gradient(to right, var(--disk), var(--warm)); }
+      .bar .lost { height: 8px; border-radius: 0 4px 4px 0; background: var(--hot); }
+      .bar .cut { color: var(--fg); }
       .panel {
         background: var(--panel);
         border: 1px solid var(--border);
@@ -138,7 +140,7 @@
     <main>
       <section class="left">
         <canvas id="box" aria-label="The gas: 256 disks in a box"></canvas>
-        <div class="bar" aria-hidden="true"><span>after Reverse, each disk's error: 10⁻¹⁴ σ</span><span class="ramp"></span><span>1 σ</span></div>
+        <div class="bar"><span>Error after Reverse: 10⁻¹⁴σ</span><span class="ramp" aria-hidden="true"></span><span class="cut">home below σ/2</span><span class="lost" aria-hidden="true"></span><span>not home</span></div>
         <div class="panel">
           <button id="reverse" type="button">Reverse</button>
           <div class="row">

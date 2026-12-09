@@ -94,10 +94,13 @@ export function horizon(s: ArrayLike<number>, delta: ArrayLike<number>, threshol
   return NaN;
 }
 
+/** A disk is home when its return error is below this (sigma/2). */
+export const HOME_ERR = SIGMA / 2;
+
 /** Disks whose return error is below sigma/2. */
 export function homeCount(e: ArrayLike<number>): number {
   let n = 0;
-  for (let i = 0; i < e.length; i++) if (e[i] < SIGMA / 2) n++;
+  for (let i = 0; i < e.length; i++) if (e[i] < HOME_ERR) n++;
   return n;
 }
 

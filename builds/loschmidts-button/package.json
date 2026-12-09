@@ -11,6 +11,9 @@
     "readme:gates": "node scripts/gate-table.mjs"
   },
   "devDependencies": {
+    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
     "typescript": "5.9.3",
     "vite": "8.3.5",
     "vitest": "5.0.5"

@@ -1,6 +1,8 @@
 // Canvas 2D drawing. No physics here: every value drawn is passed in, computed elsewhere.
 // Axis and canvas helpers adapted from builds/uv-catastrophe/src/plot.ts.
 
+import { HOME_ERR } from './reversal';
+
 export interface Theme {
   bg: string;
   fg: string;
@@ -107,7 +109,7 @@ function clear(ctx: CanvasRenderingContext2D, w: number, h: number, th: Theme) {
 }
 
 function drawAxes(ctx: CanvasRenderingContext2D, f: Frame, th: Theme, xTitle: string, yTitle: string, xCount = 8, yCount = 5) {
-  ctx.font = `11px ${th.font}`;
+  ctx.font = `12px ${th.font}`;
   ctx.lineWidth = 1;
   const xt = niceTicks(f.xMin, f.xMax, xCount);
   const yt = niceTicks(f.yMin, f.yMax, yCount);
@@ -141,7 +143,7 @@ function drawAxes(ctx: CanvasRenderingContext2D, f: Frame, th: Theme, xTitle: st
   for (const t of yt) ctx.fillText(tickLabel(t), f.left - 6, Y(f, t));
 
   ctx.fillStyle = th.fg;
-  ctx.font = `12px ${th.font}`;
+  ctx.font = `500 12px ${th.font}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'bottom';
   ctx.fillText(xTitle, (f.left + f.right) / 2, f.bottom + 36);
@@ -181,7 +183,8 @@ function series(ctx: CanvasRenderingContext2D, f: Frame, x: (k: number) => numbe
   ctx.stroke();
 }
 
-function hRef(ctx: CanvasRenderingContext2D, f: Frame, y: number, color: string, label: string, th: Theme, above = true) {
+/** Dashed horizontal reference line; its label is drawn later with refLabel, on top of the data. */
+function hRef(ctx: CanvasRenderingContext2D, f: Frame, y: number, color: string) {
   const py = Math.round(Y(f, y)) + 0.5;
   ctx.strokeStyle = color;
   ctx.lineWidth = 1;
@@ -191,15 +194,31 @@ function hRef(ctx: CanvasRenderingContext2D, f: Frame, y: number, color: string,
   ctx.lineTo(f.right, py);
   ctx.stroke();
   ctx.setLineDash([]);
+}
+
+/** Text with a halo in the panel colour, so it stays legible where a series crosses it. */
+function haloText(ctx: CanvasRenderingContext2D, th: Theme, text: string, x: number, y: number, color: string) {
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = th.bg;
+  ctx.strokeText(text, x, y);
   ctx.fillStyle = color;
-  ctx.font = `11px ${th.font}`;
-  ctx.textAlign = 'right';
-  ctx.textBaseline = above ? 'bottom' : 'top';
-  ctx.fillText(label, f.right - 4, above ? py - 3 : py + 3);
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+/** Label for a reference line at value y, at the left or right end, just above the line. */
+function refLabel(ctx: CanvasRenderingContext2D, f: Frame, th: Theme, y: number, label: string, side: 'left' | 'right') {
+  ctx.font = `12px ${th.font}`;
+  ctx.textAlign = side;
+  ctx.textBaseline = 'bottom';
+  const x = side === 'left' ? f.left + 6 : f.right - 6;
+  haloText(ctx, th, label, x, Math.round(Y(f, y)) - 3, th.muted);
 }
 
 function legend(ctx: CanvasRenderingContext2D, f: Frame, th: Theme, items: { label: string; color: string; width: number; alpha?: number }[]) {
-  ctx.font = `11px ${th.font}`;
+  ctx.font = `12px ${th.font}`;
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
   let x = f.left;
@@ -231,7 +250,8 @@ function centreNote(ctx: CanvasRenderingContext2D, f: Frame, th: Theme, text: st
 // ---------------------------------------------------------------- error palette
 
 export const LOG_E_MIN = -14;
-export const LOG_E_MAX = 0;
+/** Top of the graded part of the ramp: the home cutoff. Errors at or above it get one colour, --hot. */
+export const LOG_E_HOME = Math.log10(HOME_ERR);
 const STEPS = 64;
 
 function parseColor(c: string): [number, number, number] {
@@ -241,24 +261,28 @@ function parseColor(c: string): [number, number, number] {
   return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
 }
 
-/** 64 colours from --disk (log10 e = -14) through --warm to --hot (log10 e = 0). */
+/**
+ * STEPS - 1 graded colours from --disk (log10 e = -14) to --warm (e just under the home cutoff),
+ * then one last entry, --hot, for every disk that is not home (e >= HOME_ERR, as homeCount counts it).
+ */
 export function buildPalette(th: Theme): string[] {
-  const stops = [parseColor(th.disk), parseColor(th.warm), parseColor(th.hot)];
+  const a = parseColor(th.disk);
+  const b = parseColor(th.warm);
   const out: string[] = [];
-  for (let i = 0; i < STEPS; i++) {
-    const u = (i / (STEPS - 1)) * (stops.length - 1);
-    const j = Math.min(stops.length - 2, Math.floor(u));
-    const a = u - j;
-    const c = stops[j].map((v, k) => Math.round(v + a * (stops[j + 1][k] - v)));
+  for (let i = 0; i < STEPS - 1; i++) {
+    const u = i / (STEPS - 2);
+    const c = a.map((v, k) => Math.round(v + u * (b[k] - v)));
     out.push(`rgb(${c[0]}, ${c[1]}, ${c[2]})`);
   }
+  out.push(th.hot);
   return out;
 }
 
 function paletteIndex(e: number): number {
+  if (e >= HOME_ERR) return STEPS - 1;
   if (!(e > 0)) return 0;
-  const u = (Math.log10(e) - LOG_E_MIN) / (LOG_E_MAX - LOG_E_MIN);
-  return Math.max(0, Math.min(STEPS - 1, Math.round(u * (STEPS - 1))));
+  const u = (Math.log10(e) - LOG_E_MIN) / (LOG_E_HOME - LOG_E_MIN);
+  return Math.max(0, Math.min(STEPS - 2, Math.round(u * (STEPS - 2))));
 }
 
 // ---------------------------------------------------------------- box
@@ -328,8 +352,8 @@ export function drawEntropy(canvas: HTMLCanvasElement, v: EntropyView, th: Theme
   drawAxes(ctx, f, th, 'elapsed time t (σ / v₀)', 'coarse-grained entropy S');
 
   withClip(ctx, f, () => {
-    hRef(ctx, f, v.sIdeal, th.muted, `S_ideal = ${v.sIdeal.toFixed(3)}`, th, true);
-    hRef(ctx, f, v.ln4, th.muted, `ln 4 = ${v.ln4.toFixed(3)}`, th, true);
+    hRef(ctx, f, v.sIdeal, th.muted);
+    hRef(ctx, f, v.ln4, th.muted);
 
     if (v.tr !== null) {
       const tr = v.tr;
@@ -354,30 +378,33 @@ export function drawEntropy(canvas: HTMLCanvasElement, v: EntropyView, th: Theme
       ctx.setLineDash([]);
     }
 
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.75;
     ctx.lineJoin = 'round';
     ctx.strokeStyle = th.accent;
     series(ctx, f, (k) => k * v.dt, (k) => v.sFwd[k], v.nFwd);
     if (v.tr !== null) {
       const tr = v.tr;
+      ctx.lineWidth = 2.5;
       ctx.strokeStyle = th.hot;
       series(ctx, f, (k) => tr + k * v.dt, (k) => v.sRet[k], v.nRet);
     }
   });
 
+  // Labels last, with a halo, so no curve hides them.
+  refLabel(ctx, f, th, v.sIdeal, `ideal-gas S = ${v.sIdeal.toFixed(3)}`, 'left');
+  refLabel(ctx, f, th, v.ln4, `ln 4 = ${v.ln4.toFixed(3)}`, 'right');
   if (v.tr !== null) {
-    ctx.fillStyle = th.fg;
-    ctx.font = `11px ${th.font}`;
+    ctx.font = `12px ${th.font}`;
     ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-    ctx.fillText(`Reverse at ${v.tr.toFixed(2)}`, X(f, v.tr) + 4, f.top + 4);
+    ctx.textBaseline = 'bottom';
+    haloText(ctx, th, `Reverse at tᵣ = ${v.tr.toFixed(2)}`, X(f, v.tr) + 5, f.bottom - 5, th.fg);
   }
 
   const items: { label: string; color: string; width: number; alpha?: number }[] = [
-    { label: 'forward', color: th.accent, width: 2 },
+    { label: 'forward', color: th.accent, width: 1.75 },
   ];
   if (v.tr !== null) {
-    items.push({ label: 'after Reverse', color: th.hot, width: 2 });
+    items.push({ label: 'after Reverse', color: th.hot, width: 2.5 });
     items.push({ label: 'mirror of forward', color: th.accent, width: 6, alpha: 0.28 });
   }
   legend(ctx, f, th, items);
@@ -407,7 +434,7 @@ export function drawDelta(canvas: HTMLCanvasElement, v: DeltaView, th: Theme) {
   drawAxes(ctx, f, th, 'return time s (σ / v₀)', 'log₁₀ Δ  (Δ in σ)', 8, 6);
 
   withClip(ctx, f, () => {
-    hRef(ctx, f, v.thresholdLog, th.muted, 'Δ = 0.1σ (horizon)', th, true);
+    hRef(ctx, f, v.thresholdLog, th.muted);
     if (!v.active) return;
     if (v.fit) {
       const { slope, intercept, s0, s1 } = v.fit;
@@ -421,14 +448,15 @@ export function drawDelta(canvas: HTMLCanvasElement, v: DeltaView, th: Theme) {
       ctx.setLineDash([]);
     }
     ctx.strokeStyle = th.hot;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.5;
     ctx.lineJoin = 'round';
     series(ctx, f, (k) => k * v.dt, (k) => v.logD[k], v.n);
   });
+  refLabel(ctx, f, th, v.thresholdLog, `horizon: Δ = ${Number((10 ** v.thresholdLog).toPrecision(2))}σ`, 'left');
 
   if (!v.active) centreNote(ctx, f, th, 'Press Reverse to start this plot');
   legend(ctx, f, th, [
-    { label: 'Δ(s) against forward at t_r − s', color: th.hot, width: 2 },
+    { label: 'Δ(s) against forward at tᵣ − s', color: th.hot, width: 2.5 },
     ...(v.fit ? [{ label: 'live fit', color: th.fg, width: 1.25 }] : []),
   ]);
 }
