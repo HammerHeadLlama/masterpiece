@@ -202,7 +202,7 @@ $('caption').textContent =
   `${N_DISKS} hard disks, released from a ${Math.round(Math.sqrt(N_DISKS))} × ${Math.round(Math.sqrt(N_DISKS))} lattice in a box of side ${L_BOX}σ. ` +
   `Exact event-driven dynamics in float64: the only error is the last bit of each number. Reverse flips every velocity.`;
 $('gate10').textContent =
-  `${measured.seeds}-seed fit (gate 10): ${(1 / measured.backwardCollisionsPerDecade).toFixed(2)} digits per collision per disk ` +
+  `Measured over ${measured.seeds} seeds: ${(1 / measured.backwardCollisionsPerDecade).toFixed(2)} digits per collision per disk ` +
   `(${measured.backwardTimePerDecade.toFixed(2)} σ/v₀ of un-running per decade of precision)`;
 
 let run = new Run(seed0);
@@ -241,6 +241,8 @@ if (tParam !== null) {
 } else if (trParam !== null) {
   autoTr = quantise(Math.max(0, Math.min(T_MAX, trParam)), DT_SNAP);
 }
+// With reduced motion, open on a still frame; Play (or Space) starts it.
+if (tParam === null && window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPaused(true);
 
 /** Run a user action and repaint at once, without waiting for the next animation frame. */
 const act = (f: () => void) => () => {
@@ -347,7 +349,7 @@ function render() {
     status = run.done ? `Paused at t = ${T_MAX}. Press Reverse.` : autoTr !== null ? `Running forward; Reverse at t = ${autoTr}.` : 'Running forward. Press Reverse at any time.';
   } else {
     const nudge = run.eps === 0 ? 'no nudge' : `nudge ${nudgeLabel(run.eps)}`;
-    status = run.done ? `Back at s = t_r = ${run.tr.toFixed(2)} (${nudge}).` : `Un-running from t_r = ${run.tr.toFixed(2)} (${nudge}).`;
+    status = run.done ? `Back at s = tᵣ = ${run.tr.toFixed(2)} (${nudge}).` : `Un-running from tᵣ = ${run.tr.toFixed(2)} (${nudge}).`;
   }
   if (paused && !run.done) status += ' Paused.';
   setText('status', status);
@@ -355,7 +357,8 @@ function render() {
   reverseBtn.disabled = run.reversed;
   nudgeSel.disabled = run.reversed;
   pauseBtn.disabled = run.done;
-  setText('speed-out', `${speedInput.value} σ/v₀ per s`);
+  setText('speed-out', `${speedInput.value} σ/v₀ per second`);
+  setText('reverse', run.reversed ? `Reversed at tᵣ = ${run.tr.toFixed(2)}` : 'Reverse');
 }
 
 function frame() {

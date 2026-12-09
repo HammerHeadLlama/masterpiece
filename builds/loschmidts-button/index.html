@@ -213,16 +213,17 @@
   <body>
     <header>
       <h1>Loschmidt's Button</h1>
+      <p class="lede">Let the blob spread into a gas, then press Reverse (R) and watch whether it finds its way back. Space pauses.</p>
       <p id="caption"></p>
     </header>
     <main>
       <section class="left">
-        <canvas id="box" aria-label="The gas: 256 disks in a box"></canvas>
+        <canvas id="box" role="img" aria-label="The gas: 256 disks in a box"></canvas>
         <div class="bar"><span>Error after Reverse: 10⁻¹⁴σ</span><span class="ramp" aria-hidden="true"></span><span class="cut">home below σ/2</span><span class="lost" aria-hidden="true"></span><span>not home</span></div>
         <div class="panel">
-          <button id="reverse" type="button">Reverse</button>
+          <button id="reverse" type="button" data-key="R" aria-keyshortcuts="r">Reverse</button>
           <div class="row">
-            <button id="pause" class="small" type="button">Pause</button>
+            <button id="pause" class="small" type="button" data-key="Space" aria-keyshortcuts="Space">Pause</button>
             <button id="reset" class="small" type="button">Reset</button>
             <label>Nudge at Reverse <select id="nudge"></select></label>
           </div>
@@ -230,26 +231,31 @@
             <label>Speed <input id="speed" type="range" /> <output id="speed-out"></output></label>
             <label>Seed <input id="seed" type="number" min="0" step="1" /></label>
           </div>
-          <p id="status"></p>
+          <p id="status" aria-live="polite"></p>
         </div>
       </section>
       <section class="right">
-        <canvas id="entropy" aria-label="Entropy against elapsed time"></canvas>
-        <canvas id="delta" aria-label="Reversal error against return time"></canvas>
+        <canvas id="entropy" role="img" aria-label="Coarse-grained entropy against elapsed time, forward and after Reverse"></canvas>
+        <canvas id="delta" role="img" aria-label="Reversal error Δ, on a log scale, against return time"></canvas>
         <div class="panel">
           <dl>
-            <dt>elapsed time t</dt><dd id="r-t"></dd>
-            <dt>Reverse at t_r</dt><dd id="r-tr"></dd>
-            <dt>return time s</dt><dd id="r-sret"></dd>
-            <dt>collisions per disk</dt><dd id="r-c"></dd>
-            <dt>|E/E₀ − 1|</dt><dd id="r-e"></dd>
-            <dt>S (8 × 8 cells)</dt><dd id="r-s"></dd>
-            <dt>κ = ⟨v⁴⟩ / ⟨v²⟩²</dt><dd id="r-k"></dd>
-            <dt>Δ</dt><dd id="r-d"></dd>
-            <dt>digits lost per collision per disk (live fit)</dt><dd id="r-fit"></dd>
-            <dt>at the end</dt><dd id="r-home"></dd>
+            <dt>Elapsed time t</dt><dd id="r-t"></dd>
+            <dt>Reverse at t<sub>r</sub></dt><dd id="r-tr"></dd>
+            <dt>Return time s</dt><dd id="r-sret"></dd>
+            <dt>Collisions per disk</dt><dd id="r-c"></dd>
+            <dt><abbr title="Root-mean-square distance between each disk now and where it was at the same point on the way out, in disk diameters σ">Δ</abbr>, error against the forward run</dt><dd id="r-d"></dd>
+            <dt>Digits lost per collision per disk (live fit)</dt><dd id="r-fit"></dd>
+            <dt>At the end</dt><dd id="r-home"></dd>
           </dl>
-          <p class="note" id="gate10"></p>
+          <details>
+            <summary>Diagnostics</summary>
+            <dl>
+              <dt><abbr title="Relative drift in total kinetic energy; should stay at roundoff level">|E/E₀ − 1|</abbr></dt><dd id="r-e"></dd>
+              <dt><abbr title="Coarse-grained entropy −Σ p ln p of disk positions over an 8 × 8 grid of cells">S (8 × 8 cells)</abbr></dt><dd id="r-s"></dd>
+              <dt><abbr title="Velocity kurtosis ratio: 1 if every disk has the same speed, near 2 once speeds have thermalised (2N/(N+1) for N disks at fixed energy)">κ = ⟨v⁴⟩ / ⟨v²⟩²</abbr></dt><dd id="r-k"></dd>
+            </dl>
+            <p class="note" id="gate10"></p>
+          </details>
         </div>
       </section>
     </main>
