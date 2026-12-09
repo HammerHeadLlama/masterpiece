@@ -77,6 +77,56 @@ function tickLabel(t: number): string {
   return String(Number(t.toPrecision(6)));
 }
 
+/** Text with subscripts: 'λ_{max} = 500 nm'. Canvas has no <sub>, so the runs are drawn one by one. */
+type Run = { text: string; sub: boolean };
+function runs(label: string): Run[] {
+  const out: Run[] = [];
+  label.split(/_\{([^}]*)\}/).forEach((t, i) => t && out.push({ text: t, sub: i % 2 === 1 }));
+  return out;
+}
+
+/**
+ * Draw a label at (x, y) honouring the current textAlign and textBaseline. size and weight set the font;
+ * halo, when given, strokes the surface colour under the glyphs so the label reads over bars and curves.
+ */
+function drawRich(
+  ctx: CanvasRenderingContext2D,
+  label: string,
+  x: number,
+  y: number,
+  th: Theme,
+  size: number,
+  weight = 400,
+  halo = false,
+): number {
+  const rs = runs(label);
+  const subSize = Math.round(size * 0.75);
+  const font = (sub: boolean) => `${weight} ${sub ? subSize : size}px ${th.font}`;
+  const widths = rs.map((r) => {
+    ctx.font = font(r.sub);
+    return ctx.measureText(r.text).width;
+  });
+  const total = widths.reduce((a, b) => a + b, 0);
+  const align = ctx.textAlign;
+  let cx = align === 'center' ? x - total / 2 : align === 'right' || align === 'end' ? x - total : x;
+  ctx.save();
+  ctx.textAlign = 'left';
+  rs.forEach((r, i) => {
+    ctx.font = font(r.sub);
+    const ry = r.sub ? y + size * 0.3 : y;
+    if (halo) {
+      ctx.strokeStyle = th.bg;
+      ctx.lineWidth = 3;
+      ctx.lineJoin = 'round';
+      ctx.strokeText(r.text, cx, ry);
+    }
+    ctx.fillText(r.text, cx, ry);
+    cx += widths[i];
+  });
+  ctx.restore();
+  return total;
+}
+
 interface Frame {
   left: number;
   right: number;
@@ -123,7 +173,8 @@ function drawAxes(
 ) {
   ctx.font = `11px ${th.font}`;
   ctx.lineWidth = 1;
-  const xt = niceTicks(f.xMin, f.xMax, 8);
+  // about one x tick per 70px, so labels never touch on a phone
+  const xt = niceTicks(f.xMin, f.xMax, Math.max(3, Math.min(10, Math.round((f.right - f.left) / 70))));
   const yt = niceTicks(f.yMin / yScale, f.yMax / yScale, 5);
   ctx.strokeStyle = th.grid;
   ctx.beginPath();
@@ -155,15 +206,14 @@ function drawAxes(
   for (const t of yt) ctx.fillText(tickLabel(t), f.left - 6, Y(f, t * yScale));
 
   ctx.fillStyle = th.fg;
-  ctx.font = `12px ${th.font}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'bottom';
-  ctx.fillText(xTitle, (f.left + f.right) / 2, f.bottom + 38);
+  drawRich(ctx, xTitle, (f.left + f.right) / 2, f.bottom + 38, th, 12);
   ctx.save();
   ctx.translate(14, (f.top + f.bottom) / 2);
   ctx.rotate(-Math.PI / 2);
   ctx.textBaseline = 'middle';
-  ctx.fillText(yTitle, 0, 0);
+  drawRich(ctx, yTitle, 0, 0, th, 12);
   ctx.restore();
 }
 
@@ -201,7 +251,8 @@ function clipArrow(ctx: CanvasRenderingContext2D, f: Frame, x: number, color: st
   ctx.textBaseline = 'middle';
   const right = x + 10 + ctx.measureText(label).width < f.right;
   ctx.textAlign = right ? 'left' : 'right';
-  ctx.fillText(label, right ? x + 10 : x - 10, y + 10);
+  ctx.fillStyle = th.fg; // the arrow carries the series colour; the words stay in text ink
+  drawRich(ctx, label, right ? x + 10 : x - 10, y + 10, th, 12, 600, true);
 }
 
 // ---------------------------------------------------------------- spectrum panel
@@ -235,7 +286,7 @@ function visibleBand(ctx: CanvasRenderingContext2D, f: Frame, lo: number, hi: nu
   const stops = ['#ff2a2a', '#ff8c00', '#ffe600', '#2ee05a', '#19c8ff', '#3a5bff', '#9b3cff'];
   stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c));
   ctx.save();
-  ctx.globalAlpha = 0.16;
+  ctx.globalAlpha = 0.1;
   ctx.fillStyle = g;
   ctx.fillRect(x0, f.top, x1 - x0, f.bottom - f.top);
   ctx.restore();
@@ -244,7 +295,7 @@ function visibleBand(ctx: CanvasRenderingContext2D, f: Frame, lo: number, hi: nu
 function vMarker(ctx: CanvasRenderingContext2D, f: Frame, x: number, label: string, th: Theme, dim: boolean, row: number) {
   const px = Math.round(X(f, x)) + 0.5;
   ctx.save();
-  ctx.globalAlpha = dim ? 0.3 : 1;
+  ctx.globalAlpha = dim ? 0.35 : 0.8;
   ctx.strokeStyle = th.fg;
   ctx.setLineDash([4, 3]);
   ctx.lineWidth = 1;
@@ -254,11 +305,12 @@ function vMarker(ctx: CanvasRenderingContext2D, f: Frame, x: number, label: stri
   ctx.lineTo(px, f.bottom);
   ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle = th.fg;
-  ctx.font = `11px ${th.font}`;
+  // a peak beyond the cutoff is greyed to muted ink (still AA), not faded with alpha
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = dim ? th.muted : th.fg;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(label, px + 4, ly);
+  drawRich(ctx, label, px + 4, ly, th, 11, 400, true);
   ctx.restore();
 }
 
@@ -268,13 +320,14 @@ export function drawSpectrum(canvas: HTMLCanvasElement, v: SpectrumView, th: The
   const f = makeFrame(w, h, 0, v.xMaxTHz, 0, v.yMax);
   const exp = Math.floor(Math.log10(v.yMax));
   visibleBand(ctx, f, v.visibleTHz[0], v.visibleTHz[1]);
-  drawAxes(ctx, f, th, 'frequency f (THz)', `u_f  (10${superscript(exp)} J m⁻³ Hz⁻¹)`, 10 ** exp);
+  drawAxes(ctx, f, th, 'frequency f (THz)', `u_{f}  (10${superscript(exp)} J m⁻³ Hz⁻¹)`, 10 ** exp);
 
   withClip(ctx, f, () => {
     // region above the cutoff
     const xc = X(f, v.cutoffTHz);
-    ctx.fillStyle = th.grid;
-    ctx.globalAlpha = 0.5;
+    // beyond the cutoff: a muted-ink wash, visible on the white light panel as well as the dark one
+    ctx.fillStyle = th.muted;
+    ctx.globalAlpha = 0.08;
     ctx.fillRect(xc, f.top, f.right - xc, f.bottom - f.top);
     ctx.globalAlpha = 1;
 
@@ -293,7 +346,8 @@ export function drawSpectrum(canvas: HTMLCanvasElement, v: SpectrumView, th: The
 
     // classical bars: step outline
     ctx.strokeStyle = th.classical;
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
     ctx.beginPath();
     ctx.moveTo(X(f, v.fTHz[0] - half), Y(f, 0));
     const cap = v.yMax * 1.2;
@@ -324,13 +378,18 @@ export function drawSpectrum(canvas: HTMLCanvasElement, v: SpectrumView, th: The
   });
 
   ctx.fillStyle = th.muted;
-  ctx.font = `11px ${th.font}`;
+  // bottom-right corner of the shaded region: the top edge belongs to the clip arrow and the peak markers
   ctx.textAlign = 'right';
   ctx.textBaseline = 'bottom';
-  if (X(f, v.cutoffTHz) > f.left + 60) ctx.fillText('cutoff', X(f, v.cutoffTHz) - 4, f.bottom - 4);
+  const xcut = X(f, v.cutoffTHz);
+  if (f.right - xcut > 120) drawRich(ctx, 'beyond the cutoff', f.right - 6, f.bottom - 4, th, 11, 400, true);
+  const xv = (X(f, v.visibleTHz[0]) + X(f, v.visibleTHz[1])) / 2;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  if (X(f, v.visibleTHz[1]) < f.right) drawRich(ctx, 'visible', xv, f.bottom - 4, th, 11, 400, true);
 
-  vMarker(ctx, f, v.fMaxTHz, `f_max ${v.fMaxTHz.toFixed(0)} THz`, th, v.fMaxDim, 1);
-  vMarker(ctx, f, v.fLambdaTHz, `c/λ_max ${v.fLambdaTHz.toFixed(0)} THz`, th, v.fLambdaDim, 2);
+  vMarker(ctx, f, v.fMaxTHz, `f_{max} ${v.fMaxTHz.toFixed(0)} THz`, th, v.fMaxDim, 1);
+  vMarker(ctx, f, v.fLambdaTHz, `c/λ_{max} ${v.fLambdaTHz.toFixed(0)} THz`, th, v.fLambdaDim, 2);
 
   let firstClip = -1;
   for (let i = 0; i < v.ufRJ.length; i++) {
@@ -359,7 +418,7 @@ export function drawTotals(canvas: HTMLCanvasElement, v: TotalsView, th: Theme) 
   const { ctx, w, h } = fitCanvas(canvas);
   clear(ctx, w, h, th);
   const f = makeFrame(w, h, 0, v.rMax, 0, v.yMax);
-  drawAxes(ctx, f, th, 'cutoff index Rc  (λ_min = 2L / Rc)', 'U / aT⁴V');
+  drawAxes(ctx, f, th, 'cutoff index R_{c}  (λ_{min} = 2L / R_{c})', 'U / aT⁴V');
 
   const rs = new Float64Array(v.rc + 1).map((_, i) => i);
   withClip(ctx, f, () => {
@@ -373,7 +432,8 @@ export function drawTotals(canvas: HTMLCanvasElement, v: TotalsView, th: Theme) 
     ctx.stroke();
     ctx.setLineDash([]);
 
-    ctx.lineWidth = 2.25;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
     ctx.strokeStyle = th.classical;
     polyline(ctx, f, rs, v.rjRatio, v.rc + 1);
     ctx.strokeStyle = th.planck;
@@ -393,10 +453,14 @@ export function drawTotals(canvas: HTMLCanvasElement, v: TotalsView, th: Theme) 
       [v.rjRatio[v.rc], th.classical],
     ] as const) {
       if (ratio > v.yMax) continue;
+      // 8px marker with a 2px surface ring so it separates from the line it sits on
       ctx.fillStyle = color;
+      ctx.strokeStyle = th.bg;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(X(f, v.rc), Y(f, ratio), 4, 0, 2 * Math.PI);
+      ctx.arc(X(f, v.rc), Y(f, ratio), 5, 0, 2 * Math.PI);
       ctx.fill();
+      ctx.stroke();
     }
   });
 
@@ -408,10 +472,30 @@ export function drawTotals(canvas: HTMLCanvasElement, v: TotalsView, th: Theme) 
 
   const xc = X(f, v.rc);
   ctx.fillStyle = th.muted;
-  const lab = `λ_min = ${v.lambdaMinNm.toFixed(0)} nm`;
-  const fitsRight = xc + 6 + ctx.measureText(lab).width < f.right;
+  const lab = `λ_{min} = ${v.lambdaMinNm.toFixed(0)} nm`;
+  const fitsRight = xc + 6 + ctx.measureText(lab.replace(/[_{}]/g, '')).width < f.right;
   ctx.textAlign = fitsRight ? 'left' : 'right';
-  ctx.fillText(lab, fitsRight ? xc + 6 : xc - 6, f.bottom - 4);
+  drawRich(ctx, lab, fitsRight ? xc + 6 : xc - 6, f.bottom - 4, th, 11, 400, true);
+
+  // direct labels at the two markers: the live U / aT⁴V of each curve at the current cutoff.
+  // Kept clear of the λ_min label and of each other.
+  const tags = (
+    [
+      { name: 'classical', ratio: v.rjRatio[v.rc] },
+      { name: 'Planck', ratio: v.pRatio[v.rc] },
+    ] as const
+  )
+    .filter((t) => t.ratio <= v.yMax)
+    .map((t) => ({ text: `${t.name} ${t.ratio.toFixed(2)}`, y: Math.min(Y(f, t.ratio), f.bottom - 24) }))
+    .sort((a, b) => a.y - b.y);
+  for (let i = tags.length - 2; i >= 0; i--) tags[i].y = Math.min(tags[i].y, tags[i + 1].y - 14);
+  ctx.font = `11px ${th.font}`;
+  const tagW = Math.max(0, ...tags.map((t) => ctx.measureText(t.text).width));
+  const tagRight = xc + 10 + tagW < f.right;
+  ctx.fillStyle = th.fg;
+  ctx.textAlign = tagRight ? 'left' : 'right';
+  ctx.textBaseline = 'middle';
+  for (const t of tags) drawRich(ctx, t.text, tagRight ? xc + 10 : xc - 10, t.y, th, 11, 500, true);
 
   if (v.rjRatio[v.rc] > v.yMax) {
     let r = 0;

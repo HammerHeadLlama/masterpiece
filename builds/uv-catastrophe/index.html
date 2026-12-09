@@ -30,13 +30,14 @@
       @media (prefers-color-scheme: dark) {
         :root:not([data-theme='light']) {
           --bg: #141416; --panel: #1c1c1f; --fg: #ececee; --muted: #9a9aa2; --grid: #2b2b30; --border: #34343a;
-          --planck: #6ea1ff; --classical: #ff8a4c; --dim: #8a8a92;
+          --planck: #5e95f7; --classical: #ec7435; --dim: #8a8a92;
           color-scheme: dark;
         }
       }
+      /* dark series hues stepped into the dark lightness band (OKLCH L ≤ 0.70) so neither glows; dataviz validator passes on #1c1c1f */
       :root[data-theme='dark'] {
         --bg: #141416; --panel: #1c1c1f; --fg: #ececee; --muted: #9a9aa2; --grid: #2b2b30; --border: #34343a;
-        --planck: #6ea1ff; --classical: #ff8a4c; --dim: #8a8a92;
+        --planck: #5e95f7; --classical: #ec7435; --dim: #8a8a92;
         color-scheme: dark;
       }
       * { box-sizing: border-box; }
