@@ -12,37 +12,31 @@
         --muted: #6b6b70;
         --grid: #e7e5df;
         --border: #dedbd3;
-        --planck: #2563eb;
-        --classical: #d9480f;
-        --dim: #b5b3ad;
+        --planck: #2563eb; /* 4.7:1 on --bg, 5.2:1 on --panel */
+        --classical: #c2410c; /* was #d9480f (4.3:1); 5.2:1 on --panel so it passes as text */
+        --dim: #6e6c66; /* readouts whose peak is beyond the cutoff: 4.8:1, still a step below --fg */
+        --focus: var(--planck);
         --font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
-        --font-num: ui-monospace, 'SF Mono', Menlo, monospace;
+        --font-num: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        /* type scale, 11px floor; spacing and radii match the other builds */
+        --fs-xs: 11px; --fs-sm: 12px; --fs-ui: 13px; --fs-base: 14px; --fs-md: 16px; --fs-lg: 18px; --fs-xl: 24px;
+        --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+        --r-sm: 4px; --r-md: 8px; --r-lg: 12px; --r-pill: 999px;
         color-scheme: light;
       }
+      /* the dark values appear twice (OS preference + explicit toggle); keep the two blocks identical.
+         The canvases read these vars raw via getPropertyValue, so no light-dark(). */
       @media (prefers-color-scheme: dark) {
         :root:not([data-theme='light']) {
-          --bg: #141416;
-          --panel: #1c1c1f;
-          --fg: #ececee;
-          --muted: #9a9aa2;
-          --grid: #2b2b30;
-          --border: #34343a;
-          --planck: #6ea1ff;
-          --classical: #ff8a4c;
-          --dim: #55555c;
+          --bg: #141416; --panel: #1c1c1f; --fg: #ececee; --muted: #9a9aa2; --grid: #2b2b30; --border: #34343a;
+          --planck: #6ea1ff; --classical: #ff8a4c; --dim: #8a8a92;
           color-scheme: dark;
         }
       }
       :root[data-theme='dark'] {
-        --bg: #141416;
-        --panel: #1c1c1f;
-        --fg: #ececee;
-        --muted: #9a9aa2;
-        --grid: #2b2b30;
-        --border: #34343a;
-        --planck: #6ea1ff;
-        --classical: #ff8a4c;
-        --dim: #55555c;
+        --bg: #141416; --panel: #1c1c1f; --fg: #ececee; --muted: #9a9aa2; --grid: #2b2b30; --border: #34343a;
+        --planck: #6ea1ff; --classical: #ff8a4c; --dim: #8a8a92;
         color-scheme: dark;
       }
       * { box-sizing: border-box; }
@@ -50,50 +44,82 @@
         margin: 0;
         background: var(--bg);
         color: var(--fg);
-        font: 14px/1.45 var(--font-ui);
+        font: var(--fs-base)/1.45 var(--font-ui);
       }
-      header { padding: 20px 24px 8px; }
-      h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
-      header p { margin: 4px 0 0; color: var(--muted); max-width: 70ch; }
+      ::selection { background: color-mix(in srgb, var(--planck) 26%, transparent); }
+      :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+      sub { font-size: 0.75em; line-height: 0; }
+      header { padding: var(--sp-5) var(--sp-5) var(--sp-3); }
+      h1 { margin: 0; font-size: var(--fs-xl); font-weight: 700; letter-spacing: -0.015em; line-height: 1.15; text-wrap: balance; }
+      header p { margin: var(--sp-2) 0 0; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
       main {
         display: grid;
         grid-template-columns: minmax(0, 1fr) 320px;
-        gap: 16px;
-        padding: 12px 24px 24px;
+        grid-template-rows: auto 1fr;
+        grid-template-areas: 'plots controls' 'plots readouts';
+        gap: var(--sp-4);
+        padding: var(--sp-2) var(--sp-5) var(--sp-5);
       }
-      .plots { display: grid; gap: 16px; min-width: 0; }
-      canvas {
-        display: block;
-        width: 100%;
-        height: 360px;
-        background: var(--panel);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-      }
-      aside {
-        background: var(--panel);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        padding: 16px;
-        align-self: start;
-      }
-      .control { margin-bottom: 18px; }
-      .control label { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
-      .control output { font-family: var(--font-num); font-weight: 500; }
-      .control small { color: var(--muted); font-family: var(--font-num); }
-      input[type='range'] { width: 100%; margin: 8px 0 2px; accent-color: var(--planck); }
-      h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 20px 0 6px; }
-      dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; }
-      dt { color: var(--muted); }
-      dd { margin: 0; text-align: right; font-family: var(--font-num); font-size: 13px; }
-      dd .note { display: block; font-family: var(--font-ui); font-size: 11px; color: var(--muted); }
+      .panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-lg); }
+      .plots { grid-area: plots; display: grid; gap: var(--sp-4); min-width: 0; align-content: start; }
+      .controls { grid-area: controls; padding: var(--sp-4); }
+      .readouts { grid-area: readouts; padding: 0 var(--sp-4) var(--sp-4); align-self: start; }
+      .readouts h2:first-child { border-top: 0; margin-top: 0; }
+
+      /* headline: the one number the page argues, classical ÷ Planck over the counted modes */
+      .headline { padding-bottom: var(--sp-4); margin-bottom: var(--sp-4); border-bottom: 1px solid var(--grid); }
+      .headline p { margin: 0; }
+      .headline-value { font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+      .headline-value .times { font-size: 0.6em; font-weight: 600; margin-left: 2px; }
+      .headline-label { margin-top: var(--sp-1) !important; font-size: var(--fs-ui); color: var(--muted); text-wrap: pretty; }
+
+      .chart { margin: 0; padding: var(--sp-3) var(--sp-3) var(--sp-1); min-width: 0; }
+      canvas { display: block; width: 100%; height: 330px; }
+      .legend { list-style: none; margin: 0 0 var(--sp-1); padding: 0 0 0 var(--sp-2); display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); font-size: var(--fs-sm); color: var(--fg); }
+      .legend li { display: flex; align-items: center; gap: 6px; }
+      .legend i { flex: none; width: 16px; height: 0; border-top: 2px solid var(--c); }
+      .legend .k-fill { width: 12px; height: 10px; border: 0; border-radius: 2px; background: color-mix(in srgb, var(--c) 60%, transparent); }
+      .legend .k-thin { border-top-width: 1.25px; }
+      .legend .k-dot { border-top: 1.5px dotted var(--c); }
+      .legend .k-dash { border-top: 1.25px dashed var(--c); }
+
+      .control + .control { margin-top: var(--sp-4); }
+      .control label { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-2); font-weight: 600; }
+      .control output { font-family: var(--font-num); font-weight: 500; font-size: var(--fs-ui); font-variant-numeric: tabular-nums; }
+      .control small { display: block; color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+      input[type='range'] { width: 100%; margin: var(--sp-2) 0 var(--sp-1); accent-color: var(--planck); }
+      h2 { font-size: var(--fs-ui); font-weight: 650; color: var(--fg); margin: var(--sp-5) 0 var(--sp-2); padding-top: var(--sp-4); border-top: 1px solid var(--grid); }
+      dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px var(--sp-3); align-items: baseline; }
+      dt { color: var(--muted); font-size: var(--fs-ui); }
+      dd { margin: 0; text-align: right; font-family: var(--font-num); font-size: var(--fs-ui); font-variant-numeric: tabular-nums; }
+      dd .note { display: block; font-family: var(--font-ui); font-size: var(--fs-sm); font-style: italic; color: var(--muted); }
       .dimmed, .dimmed + dd { color: var(--dim) !important; }
       .classical { color: var(--classical); }
       .planck { color: var(--planck); }
+
+      /* narrow: controls first and pinned, so the sliders stay in reach while the charts scroll under them */
       @media (max-width: 900px) {
-        main { grid-template-columns: minmax(0, 1fr); padding: 12px 16px 24px; }
-        header { padding: 16px 16px 4px; }
-        canvas { height: 300px; }
+        main {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-rows: none;
+          grid-template-areas: 'controls' 'plots' 'readouts';
+          padding: var(--sp-2) var(--sp-4) var(--sp-5);
+        }
+        header { padding: var(--sp-4) var(--sp-4) var(--sp-2); }
+        .controls {
+          position: sticky; top: 0; z-index: 2;
+          padding: var(--sp-3) var(--sp-4);
+          border-radius: 0 0 var(--r-lg) var(--r-lg);
+          margin: 0 calc(-1 * var(--sp-4));
+          border-width: 0 0 1px;
+          box-shadow: 0 6px 16px -10px rgb(0 0 0 / 0.35);
+        }
+        .headline { display: flex; align-items: baseline; gap: var(--sp-3); padding-bottom: var(--sp-2); margin-bottom: var(--sp-2); }
+        .headline-value { font-size: 28px; }
+        .headline-label { margin-top: 0 !important; font-size: var(--fs-sm); }
+        .control + .control { margin-top: var(--sp-2); }
+        input[type='range'] { margin: var(--sp-1) 0 2px; }
+        canvas { height: 280px; }
       }
     </style>
   </head>
@@ -103,11 +129,11 @@
       <p id="caption"></p>
     </header>
     <main>
-      <section class="plots">
-        <canvas id="spectrum" aria-label="Spectral energy density against frequency"></canvas>
-        <canvas id="totals" aria-label="Total energy against cutoff"></canvas>
-      </section>
-      <aside>
+      <section class="panel controls" aria-label="Controls">
+        <div class="headline">
+          <p class="headline-value classical"><span id="r-headline"></span><span class="times">×</span></p>
+          <p class="headline-label">more energy, classical than Planck, in the same modes</p>
+        </div>
         <div class="control">
           <label for="cutoff">Cutoff <output id="rc-out"></output></label>
           <input id="cutoff" type="range" />
@@ -117,8 +143,30 @@
           <label for="temp">Temperature <output id="t-out"></output></label>
           <input id="temp" type="range" />
         </div>
+      </section>
 
-        <h2>Modes up to the cutoff</h2>
+      <section class="plots">
+        <figure class="panel chart">
+          <ul class="legend" aria-label="Spectrum legend">
+            <li><i class="k-fill" style="--c: var(--planck)"></i>Planck modes</li>
+            <li><i class="k-line" style="--c: var(--classical)"></i>classical modes</li>
+            <li><i class="k-thin" style="--c: var(--planck)"></i>Planck continuum</li>
+            <li><i class="k-dot" style="--c: var(--classical)"></i>Rayleigh–Jeans</li>
+          </ul>
+          <canvas id="spectrum" aria-label="Spectral energy density against frequency"></canvas>
+        </figure>
+        <figure class="panel chart">
+          <ul class="legend" aria-label="Total energy legend">
+            <li><i class="k-line" style="--c: var(--classical)"></i>classical (equipartition)</li>
+            <li><i class="k-line" style="--c: var(--planck)"></i>Planck</li>
+            <li><i class="k-dash" style="--c: var(--fg)"></i>aT⁴V (Stefan–Boltzmann)</li>
+          </ul>
+          <canvas id="totals" aria-label="Total energy against cutoff"></canvas>
+        </figure>
+      </section>
+
+      <aside class="panel readouts">
+        <h2>Energy in the modes up to the cutoff</h2>
         <dl>
           <dt>modes counted</dt><dd id="r-modes"></dd>
           <dt class="classical">U classical</dt><dd id="r-urj"></dd>
@@ -127,11 +175,11 @@
           <dt>ε = hc / 2LkT</dt><dd id="r-eps"></dd>
         </dl>
 
-        <h2>Wien peaks (full table)</h2>
+        <h2>Wien peaks, from every mode</h2>
         <dl>
-          <dt id="d-lt">λ_max · T</dt><dd id="r-lt"></dd>
-          <dt id="d-ft">f_max / T</dt><dd id="r-ft"></dd>
-          <dt id="d-prod">λ_max · f_max / c</dt><dd id="r-prod"></dd>
+          <dt id="d-lt">λ<sub>max</sub> · T</dt><dd id="r-lt"></dd>
+          <dt id="d-ft">f<sub>max</sub> / T</dt><dd id="r-ft"></dd>
+          <dt id="d-prod">λ<sub>max</sub> · f<sub>max</sub> / c</dt><dd id="r-prod"></dd>
         </dl>
       </aside>
     </main>

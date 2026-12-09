@@ -84,6 +84,12 @@ function setText(id: string, text: string) {
   $(id).textContent = text;
 }
 
+function sub(text: string): HTMLElement {
+  const el = document.createElement('sub');
+  el.textContent = text;
+  return el;
+}
+
 function setDim(dtId: string, dim: boolean, note: string) {
   const dt = $(dtId);
   dt.classList.toggle('dimmed', dim);
@@ -113,7 +119,17 @@ function render() {
   // control labels
   setText('t-out', `${T} K`);
   setText('rc-out', `Rc = ${rc}`);
-  setText('lmin-out', `λ_min = 2L/Rc = ${lambdaMinNm.toFixed(0)} nm, f_cut = ${((rc * F0) / 1e12).toFixed(0)} THz`);
+  $('lmin-out').replaceChildren(
+    'λ',
+    sub('min'),
+    ` = 2L/Rc = ${lambdaMinNm.toFixed(0)} nm, f`,
+    sub('cut'),
+    ` = ${((rc * F0) / 1e12).toFixed(0)} THz`,
+  );
+
+  // headline: how many times more energy equipartition gives than Planck, over the same counted modes
+  const over = tot.U_RJ / tot.U_P;
+  setText('r-headline', over >= 100 ? Math.round(over).toLocaleString('en-US') : over.toFixed(over >= 10 ? 1 : 2));
 
   // readouts
   setText('r-modes', tot.modes.toLocaleString('en-US'));

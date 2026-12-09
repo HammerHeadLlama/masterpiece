@@ -90,7 +90,8 @@ interface Frame {
 const X = (f: Frame, v: number) => f.left + ((v - f.xMin) / (f.xMax - f.xMin)) * (f.right - f.left);
 const Y = (f: Frame, v: number) => f.bottom - ((v - f.yMin) / (f.yMax - f.yMin)) * (f.bottom - f.top);
 
-const MARGIN = { left: 58, right: 18, top: 30, bottom: 42 };
+// the legends are HTML above each canvas, so the top margin only clears the clip arrow
+const MARGIN = { left: 58, right: 18, top: 18, bottom: 42 };
 
 function makeFrame(w: number, h: number, xMin: number, xMax: number, yMin: number, yMax: number): Frame {
   return {
@@ -201,34 +202,6 @@ function clipArrow(ctx: CanvasRenderingContext2D, f: Frame, x: number, color: st
   const right = x + 10 + ctx.measureText(label).width < f.right;
   ctx.textAlign = right ? 'left' : 'right';
   ctx.fillText(label, right ? x + 10 : x - 10, y + 10);
-}
-
-function legend(ctx: CanvasRenderingContext2D, f: Frame, th: Theme, items: { label: string; color: string; kind: 'fill' | 'line' | 'thin' | 'dash' | 'dot' }[]) {
-  ctx.font = `11px ${th.font}`;
-  ctx.textBaseline = 'middle';
-  ctx.textAlign = 'left';
-  let x = f.left;
-  const y = 14;
-  for (const it of items) {
-    ctx.strokeStyle = it.color;
-    ctx.fillStyle = it.color;
-    ctx.lineWidth = it.kind === 'line' ? 2 : 1.25;
-    if (it.kind === 'fill') {
-      ctx.globalAlpha = 0.6;
-      ctx.fillRect(x, y - 5, 14, 10);
-      ctx.globalAlpha = 1;
-    } else {
-      ctx.setLineDash(it.kind === 'dash' ? [5, 3] : it.kind === 'dot' ? [1.5, 2.5] : []);
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + 16, y);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-    ctx.fillStyle = th.fg;
-    ctx.fillText(it.label, x + 20, y);
-    x += 26 + ctx.measureText(it.label).width + 10;
-  }
 }
 
 // ---------------------------------------------------------------- spectrum panel
@@ -368,12 +341,6 @@ export function drawSpectrum(canvas: HTMLCanvasElement, v: SpectrumView, th: The
   }
   if (firstClip >= 0) clipArrow(ctx, f, X(f, v.fTHz[firstClip]), th.classical, 'classical bars leave the panel', th);
 
-  legend(ctx, f, th, [
-    { label: 'Planck modes', color: th.planck, kind: 'fill' },
-    { label: 'classical modes', color: th.classical, kind: 'line' },
-    { label: 'Planck continuum', color: th.planck, kind: 'thin' },
-    { label: 'Rayleigh–Jeans', color: th.classical, kind: 'dot' },
-  ]);
 }
 
 // ---------------------------------------------------------------- total-energy panel
@@ -454,9 +421,4 @@ export function drawTotals(canvas: HTMLCanvasElement, v: TotalsView, th: Theme) 
     clipArrow(ctx, f, X(f, r), th.classical, `classical U = ${shown} × aT⁴V and climbing`, th);
   }
 
-  legend(ctx, f, th, [
-    { label: 'classical (equipartition)', color: th.classical, kind: 'line' },
-    { label: 'Planck', color: th.planck, kind: 'line' },
-    { label: 'aT⁴V (Stefan–Boltzmann)', color: th.fg, kind: 'dash' },
-  ]);
 }
